@@ -7,6 +7,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import { IoSearch } from "react-icons/io5";
+import { FaDiscord } from "react-icons/fa";
 
 // Global cache to prevent multiple components from making simultaneous requests
 let globalStatsCache = null;
@@ -154,6 +155,18 @@ const Header = () => {
                         ))}
                       </ul>
                     </li>
+                  ) : menuItem.icon ? (
+                    <li>
+                      <a
+                        href={menuItem.url}
+                        target={menuItem.target}
+                        rel={menuItem.rel}
+                        className="block p-2 text-dark-text hover:text-white hover:bg-white/10 rounded-full transition-all duration-200"
+                        aria-label={menuItem.name}
+                      >
+                        {menuItem.icon === "FaDiscord" && <FaDiscord className="h-5 w-5" />}
+                      </a>
+                    </li>
                   ) : (
                     <li>
                       {menuItem.target ? (
@@ -225,7 +238,18 @@ const Header = () => {
                   <ul className="space-y-1 px-2">
                     {main.map((menuItem, i) => (
                       <li key={`mobile-menu-${i}`}>
-                        {menuItem.target ? (
+                        {menuItem.icon ? (
+                          <a
+                            href={menuItem.url}
+                            target={menuItem.target}
+                            rel={menuItem.rel}
+                            className="flex items-center gap-3 px-4 py-3 text-dark-text hover:text-white hover:bg-white/10 rounded-lg transition-colors"
+                            aria-label={menuItem.name}
+                          >
+                            {menuItem.icon === "FaDiscord" && <FaDiscord className="h-5 w-5" />}
+                            <span>{menuItem.name}</span>
+                          </a>
+                        ) : menuItem.target ? (
                           <a
                             href={menuItem.url}
                             target={menuItem.target}

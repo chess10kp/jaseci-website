@@ -193,8 +193,7 @@
 }
 
 .navLinks a:hover {
-  border-bottom-color: var(--accent);
-  color: var(--accent);
+  border-bottom-color: var(--border);
 }
 
 /* ---------- section base ---------- */

@@ -153,28 +153,20 @@
 
 /* ─── tower variant ────────────────────────────────────────────────────────
    Pairs the accordion with the BlockTower beside it. Each claim becomes a solid
-   3D block — the white front face plus an extruded right + bottom side face —
-   and the stack widens as it descends, like blocks settling onto a stable base.
+   3D block — the front face plus an extruded right + bottom side face — all at
+   the same width, reading as a uniform stack of blocks beside the tower.
    Scoped to variant="tower", so the jar-section accordion stays flat. */
 .tower {
-  align-items: flex-start; /* let each box take its own, narrower width */
   gap: 20px;
-  --w-top: 68; /*  % width of the top block    */
-  --w-bottom: 96; /* % width of the bottom block  */
   --depth: 11px; /*  the extruded block thickness */
-  padding-right: var(--depth); /* room for the widest block's side face */
+  padding-right: var(--depth); /* room for each block's side face */
 }
 
-/* widen by index: top block --w-top%, bottom block --w-bottom%, linear between */
+/* uniform width: every block spans the full column, so the stack reads as a
+   neat pile of equal-length blocks beside the BlockTower */
 .tower .box {
   position: relative;
-  align-self: flex-start;
-  width: calc(
-    (
-        var(--w-top) + (var(--w-bottom) - var(--w-top)) * var(--i) /
-          (var(--n) - 1)
-      ) * 1%
-  );
+  width: 100%;
 }
 
 /* the side faces — a solid plane offset down-right behind the block, so a strip

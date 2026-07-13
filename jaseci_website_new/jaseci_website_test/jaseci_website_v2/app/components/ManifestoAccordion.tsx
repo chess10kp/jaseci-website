@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type CSSProperties } from "react";
+import { useState } from "react";
 import styles from "./ManifestoAccordion.module.css";
 
 /* ───────────────────────────────────────────────
@@ -56,13 +56,7 @@ export default function ManifestoAccordion({
       {items.map((item, i) => {
         const isOpen = open === i;
         return (
-          <div
-            className={styles.box}
-            key={i}
-            data-open={isOpen}
-            // index + count drive the per-block width ramp in the tower variant
-            style={{ "--i": i, "--n": items.length } as CSSProperties}
-          >
+          <div className={styles.box} key={i} data-open={isOpen}>
             <button
               type="button"
               className={styles.head}

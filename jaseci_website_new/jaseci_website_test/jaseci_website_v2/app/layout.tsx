@@ -17,7 +17,7 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: "Jac — The solution to 50 years of developer's hell",
   description:
-    "Jac is the programming language built to program AI. Applications. Agents. Workflows. Everything AI.",
+    "Jac, the language for everything",
 };
 
 // Runs before anything paints (parser-blocking, first thing in <body>) so a

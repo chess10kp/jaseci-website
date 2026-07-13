@@ -19,7 +19,7 @@ const TABS = [
     id: "posix",
     label: "Linux & macOS",
     command:
-      "curl -fsSL https://raw.githubusercontent.com/jaseci-labs/jaseci/main/scripts/install.sh | bash",
+      "curl -fsSL https://jaseci.org/install | bash",
   },
 ] as const;
 

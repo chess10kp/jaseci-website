@@ -5,8 +5,11 @@
       "url": "https://docs.jaseci.org/learn/tour/"
     },
     {
-      "name": "Community",
-      "url": "/community"
+      "name": "Discord",
+      "url": "https://discord.gg/6j3QNdtcN6",
+      "icon": "FaDiscord",
+      "target": "_blank",
+      "rel": "noopener noreferrer"
     },
     {
       "name": "Built with Jaseci",

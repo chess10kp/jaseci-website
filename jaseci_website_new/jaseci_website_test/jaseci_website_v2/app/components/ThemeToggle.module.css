@@ -1,37 +1,46 @@
-/* ThemeToggle — a bordered square holding a half-filled square, drawn
-   entirely in currentColor so it rides every nav state for free: ink on
-   the flat bar, white on the orange hover fill, inverted ink in dark. */
+/* ThemeToggle — sun/moon icons for the nav's light/dark switch.
+   Both SVGs are always in the DOM; CSS hides/shows based on data-theme
+   so the markup is identical at SSR and there's no hydration mismatch. */
 
 .toggle {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 26px;
-  height: 26px;
+  width: 32px;
+  height: 32px;
   padding: 0;
   background: transparent;
   border: 1px solid currentColor;
+  border-radius: 6px;
   color: inherit;
   cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
 }
 
-/* the glyph — half ink, half paper, split on the diagonal */
-.glyph {
+.toggle:hover {
+  background: rgba(128, 128, 128, 0.12);
+  transform: scale(1.05);
+}
+
+/* Sun visible in dark mode (you're in dark, click for light) */
+.sun {
   display: block;
-  width: 12px;
-  height: 12px;
-  border: 1px solid currentColor;
-  background: linear-gradient(135deg, currentColor 50%, transparent 50%);
-  transition: transform 0.25s ease;
 }
 
-/* hover spins the split — "flip the ink" */
-.toggle:hover .glyph {
-  transform: rotate(180deg);
+.moon {
+  display: none;
+}
+
+:global(html[data-theme="dark"]) .sun {
+  display: none;
+}
+
+:global(html[data-theme="dark"]) .moon {
+  display: block;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .glyph {
+  .toggle {
     transition: none;
   }
 }
