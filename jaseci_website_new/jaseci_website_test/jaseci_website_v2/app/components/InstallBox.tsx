@@ -21,12 +21,6 @@ const TABS = [
     command:
       "curl -fsSL https://raw.githubusercontent.com/jaseci-labs/jaseci/main/scripts/install.sh | bash",
   },
-  {
-    id: "windows",
-    label: "Windows (WSL)",
-    command:
-      "curl -fsSL https://raw.githubusercontent.com/jaseci-labs/jaseci/main/scripts/install.sh | bash",
-  },
 ] as const;
 
 type TabId = (typeof TABS)[number]["id"];
