@@ -5,12 +5,9 @@ import styles from "./ProofGrid.module.css";
 
 /* ───────────────────────────────────────────────
    Enterprise case-study carousel.
-   The "01 · Enterprise-backed" marquee, now a
-   carousel: move through partner companies with the
-   tabs or the ‹ › arrows. Tobu (the default slide)
-   is real; Pocketnest, Ally and TruSelph are "Under
-   Development" stubs — swap the X placeholders in
-   `stats`/`quote`/`cite`/`href` for the real data.
+   Move through partner case studies with the tabs
+   or the ‹ › arrows. Tobu is the shipped case study;
+   add more entries to CASES as real data lands.
    Client island; drops into ProofGrid's .feature
    grid cell and reuses ProofGrid.module.css.
    ─────────────────────────────────────────────── */
@@ -38,42 +35,6 @@ const CASES: CaseStudy[] = [
     cite: "From the Tobu case study",
     href: "https://blogs.jaseci.org/blog/posts/tobu-memory-graph-case-study",
   },
-  {
-    brand: "Pocketnest",
-    lede: "Under Development.",
-    stats: [
-      { num: "X", label: "X" },
-      { num: "X", label: "X" },
-      { num: "X", label: "X" },
-    ],
-    quote: "X",
-    cite: "X",
-    href: "#cases",
-  },
-  {
-    brand: "Ally",
-    lede: "Under Development.",
-    stats: [
-      { num: "X", label: "X" },
-      { num: "X", label: "X" },
-      { num: "X", label: "X" },
-    ],
-    quote: "X",
-    cite: "X",
-    href: "#cases",
-  },
-  {
-    brand: "TrueSelph",
-    lede: "Under Development.",
-    stats: [
-      { num: "X", label: "X" },
-      { num: "X", label: "X" },
-      { num: "X", label: "X" },
-    ],
-    quote: "X",
-    cite: "X",
-    href: "#cases",
-  },
 ];
 
 export default function CaseStudyCarousel() {
@@ -81,8 +42,7 @@ export default function CaseStudyCarousel() {
   const c = CASES[i];
   const go = (step: number) =>
     setI((prev) => (prev + step + CASES.length) % CASES.length);
-  // external case studies (e.g. the Tobu blog post) open in a new tab;
-  // placeholder #cases anchors keep navigating in-page
+  // external case studies (e.g. the Tobu blog post) open in a new tab
   const external = c.href.startsWith("http");
 
   return (
@@ -98,22 +58,24 @@ export default function CaseStudyCarousel() {
         </a>
       </div>
 
-      <div className={styles.caseTabs} role="tablist" aria-label="Case studies">
-        {CASES.map((cs, n) => (
-          <button
-            key={cs.brand}
-            type="button"
-            role="tab"
-            aria-selected={n === i}
-            className={`${styles.caseTab} ${
-              n === i ? styles.caseTabActive : ""
-            }`}
-            onClick={() => setI(n)}
-          >
-            {cs.brand}
-          </button>
-        ))}
-      </div>
+      {CASES.length > 1 && (
+        <div className={styles.caseTabs} role="tablist" aria-label="Case studies">
+          {CASES.map((cs, n) => (
+            <button
+              key={cs.brand}
+              type="button"
+              role="tab"
+              aria-selected={n === i}
+              className={`${styles.caseTab} ${
+                n === i ? styles.caseTabActive : ""
+              }`}
+              onClick={() => setI(n)}
+            >
+              {cs.brand}
+            </button>
+          ))}
+        </div>
+      )}
 
       <div key={i} className={styles.caseSlide}>
         <div className={styles.featureBrand}>{c.brand}</div>
@@ -134,24 +96,26 @@ export default function CaseStudyCarousel() {
         </blockquote>
       </div>
 
-      <div className={styles.caseNav}>
-        <button
-          type="button"
-          className={styles.caseArrow}
-          onClick={() => go(-1)}
-          aria-label="Previous case study"
-        >
-          ‹
-        </button>
-        <button
-          type="button"
-          className={styles.caseArrow}
-          onClick={() => go(1)}
-          aria-label="Next case study"
-        >
-          ›
-        </button>
-      </div>
+      {CASES.length > 1 && (
+        <div className={styles.caseNav}>
+          <button
+            type="button"
+            className={styles.caseArrow}
+            onClick={() => go(-1)}
+            aria-label="Previous case study"
+          >
+            ‹
+          </button>
+          <button
+            type="button"
+            className={styles.caseArrow}
+            onClick={() => go(1)}
+            aria-label="Next case study"
+          >
+            ›
+          </button>
+        </div>
+      )}
     </article>
   );
 }

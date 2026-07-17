@@ -10,12 +10,11 @@
 
 .frame {
   width: 100%;
-  min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
   background: var(--background);
-  padding: 96px 48px;
+  padding: 120px 48px;
 }
 
 .inner {
@@ -43,8 +42,8 @@
    "Developers needed more.", "Why did you start coding anyway?", etc. */
 .headline {
   font-family: var(--font-mono);
-  font-weight: 800;
-  font-size: clamp(36px, 5vw, 64px);
+  font-weight: 500;
+  font-size: clamp(26px, 3.4vw, 44px);
   line-height: 1.05;
   letter-spacing: -0.03em;
   color: var(--foreground);
@@ -96,7 +95,7 @@
 .logoCard {
   flex: 1;
   min-height: 88px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--hairline-faint);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -149,7 +148,7 @@
 /* ── 01 — Enterprise: Pocketnest marquee ───────────────────────────────── */
 
 .feature {
-  border: 1px solid var(--border);
+  border: 1px solid var(--hairline-faint);
   display: flex;
   flex-direction: column;
   padding: 36px 40px;
@@ -218,7 +217,7 @@
   align-items: center;
   justify-content: center;
   padding: 0;
-  border: 1px solid var(--border);
+  border: 1px solid var(--hairline-faint);
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-mono);
@@ -379,7 +378,7 @@
   align-items: center;
   gap: 16px;
   padding: 24px 26px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--hairline-faint);
   transition: padding-left 0.15s ease, border-color 0.2s ease;
 }
 .paper:hover {

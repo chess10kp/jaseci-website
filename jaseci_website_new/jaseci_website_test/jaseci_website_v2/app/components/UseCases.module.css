@@ -1,0 +1,410 @@
+/* "Use Jac for" — sticky category rail (side header) + stacked scroll
+   steps. The rail highlights from scroll position; clicking a rail item
+   scrolls to that step. Same blueprint system: hairlines, mono labels,
+   single orange accent, light/dark via tokens. */
+
+.section {
+  max-width: 1560px;
+  margin: 0 auto;
+  width: 100%;
+  padding: 120px 48px;
+}
+
+.head {
+  margin-bottom: 40px;
+}
+
+.headline {
+  font-family: var(--font-mono);
+  font-size: clamp(32px, 4.2vw, 52px);
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  margin: 0;
+}
+
+/* ── layout: side rail + scroll steps ───────────────────────────────────── */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(240px, 300px) minmax(0, 1fr);
+  gap: 48px;
+}
+
+/* ── side header: the category rail ─────────────────────────────────────── */
+.rail {
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 96px;
+  align-self: start;
+  max-height: calc(100vh - 112px);
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.rail::-webkit-scrollbar {
+  display: none;
+}
+
+.railItem {
+  appearance: none;
+  background: transparent;
+  border: none;
+  border-left: 3px solid transparent;
+  padding: 22px 24px;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  cursor: pointer;
+  text-align: left;
+  opacity: 0.42;
+  transition:
+    opacity 0.4s ease,
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.railItem:hover {
+  background: var(--hatch);
+  opacity: 0.65;
+}
+
+.railOn {
+  background: var(--accent);
+  opacity: 1;
+}
+
+.railNum {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--grey-3);
+}
+
+.railOn .railNum {
+  color: var(--accent);
+}
+
+.railLabel {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.railOn .railLabel {
+  color: var(--foreground);
+}
+
+/* ── scroll steps ───────────────────────────────────────────────────────── */
+.stepsColumn {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--border);
+  background: var(--background);
+}
+
+.step {
+  padding: 40px;
+  display: grid;
+  grid-template-columns: minmax(0, 0.4fr) minmax(0, 0.6fr);
+  gap: 40px;
+  align-items: start;
+  scroll-margin-top: 96px;
+  border-bottom: 1px solid var(--border);
+  font-weight: 400;
+  opacity: 0.38;
+  transition: opacity 0.45s ease;
+}
+
+.stepActive {
+  opacity: 1;
+}
+
+.step:last-child {
+  border-bottom: none;
+}
+
+.panelCopy {
+  min-width: 0;
+}
+
+.panelTitle {
+  font-size: clamp(24px, 2.6vw, 32px);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  margin: 0 0 16px;
+}
+
+.panelBlurb {
+  font-family: var(--font-body);
+  font-size: 18px;
+  line-height: 1.55;
+  color: var(--muted);
+  margin: 0;
+}
+
+.stepActive .panelBlurb {
+  color: var(--foreground);
+}
+
+/* ── stacked snippets (full-stack db + client) ───────────────────────────── */
+.snippetStack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.snippetLabel {
+  display: block;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ── code window ────────────────────────────────────────────────────────── */
+.win {
+  border: 1px solid var(--border);
+  background: var(--background);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.chrome {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 36px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--border);
+  background-image: repeating-linear-gradient(
+    45deg,
+    var(--hatch) 0,
+    var(--hatch) 1px,
+    transparent 1px,
+    transparent 9px
+  );
+}
+
+.lights {
+  display: flex;
+  gap: 6px;
+}
+
+.light {
+  display: block;
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--border);
+  background: transparent;
+}
+
+.light:first-child {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.winTitle {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.pre {
+  margin: 0;
+  padding: 18px 0;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.ln {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  padding: 0 18px 0 0;
+}
+
+.lnNum {
+  text-align: right;
+  padding-right: 14px;
+  color: var(--grey-3);
+  user-select: none;
+}
+
+.lnText {
+  white-space: pre;
+}
+
+/* token palette — matches OspBox / HeroCode */
+.kw {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.str {
+  color: var(--ink-soft);
+}
+
+.com {
+  color: var(--grey-2);
+  font-style: italic;
+}
+
+/* ── make anything — build-target boxes (below scroll steps, not in spy) ── */
+.makeAnything {
+  border: 1px solid var(--border);
+  border-top: none;
+  padding: 40px;
+  background: var(--background);
+}
+
+.makeAnythingHead {
+  font-family: var(--font-mono);
+  font-size: clamp(22px, 2.4vw, 28px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin: 0 0 28px;
+}
+
+.makeGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.makeBox {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 108px;
+  padding: 18px 16px;
+  border: 1px solid var(--border);
+  background-image: repeating-linear-gradient(
+    45deg,
+    var(--hatch) 0,
+    var(--hatch) 1px,
+    transparent 1px,
+    transparent 9px
+  );
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.makeBox:hover {
+  border-color: var(--foreground);
+  background: var(--background);
+}
+
+.makeKind {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.makeCmd {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--ink-soft);
+  word-break: break-word;
+}
+
+/* ── responsive ───────────────────────────────────────────────────────────
+   Below 860px the sticky rail folds into a horizontal top bar (so the two
+   step columns keep their width) but the description + code stay side by
+   side. They only stack on true phones (<= 640px). */
+@media (max-width: 860px) {
+  .section {
+    padding: 80px 24px;
+  }
+
+  .layout {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .rail {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    flex-direction: row;
+    overflow-x: auto;
+    overflow-y: hidden;
+    max-height: none;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 24px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .railItem {
+    flex: 1 0 auto;
+    flex-direction: column;
+    gap: 6px;
+    border-left: none;
+    border-top: 3px solid transparent;
+    padding: 16px 18px;
+    scroll-snap-align: center;
+  }
+
+  .railOn {
+    border-left-color: transparent;
+    border-top-color: var(--accent);
+  }
+
+  /* rail is now a top bar, so clear it when a step scrolls into view */
+  .step {
+    scroll-margin-top: 72px;
+  }
+
+  .makeGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* true phones: stack the description above the code */
+@media (max-width: 640px) {
+  .step {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    padding: 32px 24px;
+  }
+
+  .makeAnything {
+    padding: 32px 24px;
+  }
+
+  .makeGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .railItem,
+  .step {
+    transition: none;
+    opacity: 1;
+  }
+}

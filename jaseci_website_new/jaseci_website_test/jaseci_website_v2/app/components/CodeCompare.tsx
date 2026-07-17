@@ -345,12 +345,6 @@ const STACK_FILES: CodeFile[] = [
   { name: "requirements.txt", lang: "txt", code: REQUIREMENTS },
 ];
 
-const STACK_LINES = STACK_FILES.reduce(
-  (n, f) => n + f.code.split("\n").length,
-  0,
-);
-const JAC_LINES = JAC_FILE.split("\n").length;
-
 /* ── tiny per-line tokenizer — comment / string / keyword / jsx tag ────── */
 
 const KEYWORDS: Record<Lang, string> = {
@@ -508,14 +502,6 @@ export default function CodeCompare() {
           <div className={`${styles.tab} ${styles.tabJac}`}>app.jac</div>
         </div>
         <CodePane code={JAC_FILE} lang="jac" />
-        <div className={styles.status}>
-          <span className={styles.cmd}>
-            <span className={styles.dollar}>$</span> jac start app.jac
-          </span>
-          <span className={styles.note}>
-            {JAC_LINES} lines · 1 process
-          </span>
-        </div>
       </div>
 
       {/* the seam judgement */}
@@ -531,7 +517,7 @@ export default function CodeCompare() {
             <i className={styles.light} />
             <i className={styles.light} />
           </div>
-          <div className={styles.title}>todo — react + flask + cors</div>
+          <div className={styles.title}>todo — react + flask</div>
           <div className={styles.count}>{STACK_FILES.length} files</div>
         </div>
         <div className={styles.tabWrap}>
@@ -570,15 +556,6 @@ export default function CodeCompare() {
           )}
         </div>
         <CodePane key={file.name} code={file.code} lang={file.lang} />
-        <div className={styles.status}>
-          <span className={styles.cmd}>
-            <span className={styles.dollar}>$</span> python server.py{" "}
-            <span className={styles.amp}>&amp;</span> npm run dev
-          </span>
-          <span className={styles.note}>
-            {STACK_LINES} lines · 2 processes + CORS
-          </span>
-        </div>
       </div>
     </div>
   );

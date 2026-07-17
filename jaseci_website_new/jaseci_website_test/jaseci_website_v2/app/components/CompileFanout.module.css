@@ -1,0 +1,214 @@
+.fan {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  color: var(--foreground);
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+/* ── code window (the one source) ─────────────────────────────────────── */
+.win {
+  border: 1px solid var(--border);
+  background: var(--background);
+  overflow: hidden;
+}
+
+.chrome {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 34px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--border);
+  background-image: repeating-linear-gradient(
+    45deg,
+    var(--hatch) 0,
+    var(--hatch) 1px,
+    transparent 1px,
+    transparent 9px
+  );
+}
+
+.lights {
+  display: flex;
+  gap: 6px;
+}
+
+.light {
+  display: block;
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--border);
+  background: transparent;
+}
+
+.light:first-child {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.title {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.code {
+  margin: 0;
+  padding: 14px 0;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.ln {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  padding: 0 16px 0 0;
+}
+
+.lnNum {
+  text-align: right;
+  padding-right: 12px;
+  color: var(--grey-3);
+  user-select: none;
+}
+
+.lnText {
+  white-space: pre;
+}
+
+.kw {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.str {
+  color: var(--ink-soft);
+}
+
+.tag {
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+/* ---- wiring ---- */
+.wire line,
+.wire path {
+  stroke: var(--border);
+  stroke-width: 1.5;
+  opacity: 0.35;
+}
+
+.pulse {
+  fill: var(--accent);
+  filter: drop-shadow(0 0 4px var(--accent));
+}
+
+/* ---- source .jac chip ---- */
+.source rect {
+  fill: var(--foreground);
+  stroke: var(--foreground);
+}
+
+.ext {
+  font-family: var(--font-mono);
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  fill: var(--background);
+}
+
+.miniLabel {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  fill: var(--muted);
+}
+
+/* ---- compiler ---- */
+.compiler rect {
+  fill: var(--background);
+  stroke: var(--accent);
+  stroke-width: 1.75;
+}
+
+.compilerText {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  fill: var(--accent);
+}
+
+/* ---- targets ---- */
+.target rect:first-child {
+  fill: var(--background);
+  stroke: var(--border);
+  stroke-width: 1.25;
+}
+
+.target {
+  animation: targetIn 0.5s ease both;
+}
+.target:nth-of-type(1) {
+  animation-delay: 0.05s;
+}
+.target:nth-of-type(2) {
+  animation-delay: 0.15s;
+}
+.target:nth-of-type(3) {
+  animation-delay: 0.25s;
+}
+
+.targetBar {
+  fill: var(--accent);
+  stroke: none;
+}
+
+.targetLabel {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  fill: var(--foreground);
+}
+
+.targetSub {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  fill: var(--muted);
+}
+
+@keyframes targetIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse {
+    display: none;
+  }
+  .target {
+    animation: none;
+  }
+}

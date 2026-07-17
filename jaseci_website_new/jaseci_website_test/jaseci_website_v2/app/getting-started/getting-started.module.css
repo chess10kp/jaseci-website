@@ -1,0 +1,335 @@
+/* ── Getting Started page ────────────────────────────────────────────
+   Reuses the shared section/h2/body/eyebrow classes from page.module.css
+   (imported in the page as `styles`). This module only owns layout that's
+   specific to this route: the hero, the step cards, the inline code blocks,
+   and the next-steps grid. All colours read the CSS variables defined in
+   globals.css, so they flip correctly inside a .sectionDark band too. */
+
+/* ── doc page rhythm (tighter than homepage sections) ─────────────── */
+
+.docPage .docSection {
+  padding: 56px 48px;
+}
+
+.docPage .docSection h2 {
+  margin-bottom: 16px;
+}
+
+.docPage .docSection > p {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.hero {
+  padding: 96px 48px 80px;
+  max-width: 1100px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.heroH1 {
+  font-family: var(--font-sans);
+  font-size: clamp(40px, 6vw, 72px);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  max-width: 900px;
+}
+
+.lead {
+  font-family: var(--font-body);
+  font-size: 22px;
+  line-height: 1.5;
+  max-width: 680px;
+  margin-top: 24px;
+  color: var(--ink-soft);
+}
+
+/* the install box already ships its own top margin; lift the hero padding a
+   touch so the headline-to-command rhythm matches the home page */
+.hero :global(.box) {
+  margin-top: 40px;
+}
+
+/* ── step cards ───────────────────────────────────────────────────── */
+
+.steps {
+  display: grid;
+  gap: 24px;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  margin-top: 8px;
+}
+
+.step {
+  border: 1px solid var(--border);
+  background: var(--background);
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+}
+
+.stepNum {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.stepTitle {
+  font-family: var(--font-sans);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin-top: 8px;
+}
+
+.stepDesc {
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--muted);
+  margin-top: 10px;
+}
+
+/* ── inline code (matches page.module.css .inlineCode) ───────────── */
+.inline {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  padding: 0.06em 0.34em;
+  border: 1px solid var(--border);
+  background: var(--hatch);
+  white-space: nowrap;
+}
+
+/* ── tooling grid (commands + built-in subsystems) ────────────────── */
+.toolGrid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  margin-top: 8px;
+}
+
+.toolCard {
+  border: 1px solid var(--border);
+  background: var(--background);
+  padding: 22px 24px;
+}
+
+.toolName {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  letter-spacing: 0.01em;
+  color: var(--accent);
+  margin: 0;
+}
+
+.toolDesc {
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.55;
+  margin: 10px 0 0;
+}
+
+/* tool cards that link somewhere get a subtle hover so they feel clickable */
+.toolLink {
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.toolLink:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+/* ── editor tooling list (one row per tool, not a card grid) ──────── */
+.toolList {
+  display: flex;
+  flex-direction: column;
+  margin-top: 8px;
+  border: 1px solid var(--border);
+}
+
+.toolRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.toolList .toolRow:last-child {
+  border-bottom: none;
+}
+
+/* rows get a soft background shift on hover instead of the card lift */
+.toolRow.toolLink {
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.toolRow.toolLink:hover {
+  background: var(--hatch);
+  border-color: var(--border);
+  transform: none;
+}
+
+.subHead {
+  font-family: var(--font-sans);
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin-top: 64px;
+}
+
+.subCard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.subTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.subTag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  padding: 3px 8px;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .subHead {
+    margin-top: 48px;
+  }
+}
+
+/* ── doc-style link list (Mojo getting-started pattern) ─────────────── */
+
+.docList {
+  margin: 12px 0 0;
+  padding-left: 1.25em;
+  max-width: 720px;
+  font-family: var(--font-body);
+  font-size: 20px;
+  line-height: 1.6;
+}
+
+.docList a {
+  color: var(--foreground);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.docList a:hover {
+  color: var(--accent);
+}
+
+/* ── agent skills install label ───────────────────────────────────── */
+
+.installWith {
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.55;
+  margin-top: 12px;
+  margin-bottom: 0;
+}
+
+/* ── inline code blocks (mirror InstallBox: orange border, mono, $) ── */
+
+.code {
+  border: 2px solid var(--accent);
+  padding: 12px 14px;
+  margin-top: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: var(--foreground);
+}
+.code::-webkit-scrollbar {
+  display: none;
+}
+
+.code .line {
+  display: block;
+  white-space: pre;
+}
+
+.code .prompt {
+  color: var(--accent);
+  margin-right: 0.55em;
+  user-select: none;
+}
+
+.code .comment {
+  color: var(--grey-2);
+}
+
+/* ── next steps grid ──────────────────────────────────────────────── */
+
+.nextGrid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  margin-top: 0;
+}
+
+.nextCard {
+  display: block;
+  border: 1px solid var(--border);
+  padding: 20px;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.nextCard:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.nextLabel {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.nextTitle {
+  font-family: var(--font-sans);
+  font-size: 18px;
+  font-weight: 600;
+  margin-top: 6px;
+}
+
+.nextDesc {
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+  margin-top: 8px;
+}
+
+@media (max-width: 640px) {
+  .docPage .docSection {
+    padding: 40px 24px;
+  }
+
+  .hero {
+    padding: 64px 24px 56px;
+  }
+  .code {
+    font-size: 0.78rem;
+  }
+}

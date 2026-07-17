@@ -15,6 +15,22 @@
   top: 0;
   z-index: 20;
   padding: 0;
+  /* dark nav — re-declare the dark palette (same values as the .sectionDark
+     band class in globals.css) so the inner .nav, brand mark, and links
+     render on the dark backend and blend with the dark hero. No background
+     is set here on purpose: navDock stays transparent so the bordered .nav
+     box still floats cleanly once it detaches on scroll. */
+  --background: var(--background-alt);
+  --foreground: #ededed;
+  --border: #565656;
+  --muted: #a3a3a3;
+  --ink-soft: #ededed;
+  --grey-3: #565656;
+  --grey-4: #333333;
+  --hairline-faint: rgba(255, 255, 255, 0.22);
+  --hatch: rgba(255, 255, 255, 0.08);
+  --tint: rgba(255, 255, 255, 0.08);
+  color: #ededed;
   transition:
     top 0.4s cubic-bezier(0.4, 0, 0.2, 1),
     padding 0.4s cubic-bezier(0.4, 0, 0.2, 1);
@@ -28,7 +44,7 @@
   width: 100%;
   max-width: 100%;
   margin: 0 auto;
-  padding: 24px 48px;
+  padding: 24px 200px;
   /* white base with a faint grey diagonal hatch — a technical/blueprint
      texture behind the nav content. The :hover orange fill uses a `background`
      shorthand, so it cleanly overrides both the colour and this hatch. */
@@ -52,28 +68,7 @@
     color 0.2s ease;
 }
 
-/* hover → the whole bar fills orange; text flips to white to stay legible on
-   the fill, and the corner marks fade to transparent so they melt into the
-   orange instead of standing out */
-.nav:hover {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #fff;
-}
-.nav:hover .navLinks a:hover {
-  color: #fff;
-  border-bottom-color: #fff;
-}
-.nav:hover .corner::before,
-.nav:hover .corner::after {
-  background: transparent;
-}
-/* the detached base sets the border black and out-specifies the plain
-   :hover, so scope the orange border to the detached state too — otherwise a
-   black outline lingers around the orange fill */
-:global(html.nav-detached) .nav:hover {
-  border-color: var(--accent);
-}
+
 
 /* floating state — NavDetach sets html.nav-detached once the page scrolls */
 :global(html.nav-detached) .navDock {
@@ -84,7 +79,7 @@
 :global(html.nav-detached) .nav {
   /* wide box — insets from the edges but only shrinks modestly */
   max-width: 1400px;
-  padding: 14px 28px;
+  padding: 14px 130px;
   border-color: var(--border);
   /* corners stay sharp (no radius) */
 }
@@ -166,18 +161,11 @@
   letter-spacing: -0.02em;
 }
 
-/* Jaseci hexagon mark, sitting just left of the JAC wordmark. The PNG is an
-   orange mark on transparency; on the nav's orange :hover fill it would
-   disappear, so flip it to a solid white silhouette to match the wordmark
-   (which also goes white on hover). */
+/* Jaseci hexagon mark */
 .brandMark {
   height: 22px;
   width: auto;
   display: block;
-  transition: filter 0.2s ease;
-}
-.nav:hover .brandMark {
-  filter: brightness(0) invert(1);
 }
 
 .navLinks {
@@ -188,19 +176,33 @@
 }
 
 .navLinks a {
-  border-bottom: 1px solid transparent;
   padding-bottom: 2px;
 }
 
-.navLinks a:hover {
-  border-bottom-color: var(--border);
+.navLinks a.navIcon {
+  display: inline-flex;
+  align-items: center;
+  padding-bottom: 0;
+  line-height: 1;
+}
+
+/* hamburger toggle — hidden on desktop, shown under the mobile media query
+   below. The three bars animate into an X via .menuToggleOpen. */
+.menuToggle {
+  display: none;
+}
+
+/* full-viewport tap target to close an open mobile menu. Hidden on desktop;
+   rendered (JSX) only when the menu is open. */
+.menuBackdrop {
+  display: none;
 }
 
 /* ---------- section base ---------- */
 
 .section {
   padding: 120px 48px;
-  max-width: 1200px;
+  max-width: 1560px;
   margin: 0 auto;
   width: 100%;
 }
@@ -214,9 +216,9 @@
 }
 
 .h2 {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: clamp(36px, 5vw, 64px);
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.05;
   letter-spacing: -0.03em;
   margin-bottom: 32px;
@@ -246,16 +248,19 @@
 
 /* ---------- the receipt — code duel under the stack frame ---------- */
 
-/* the editors prove the frame directly above, so they hug it instead of
-   taking the full 120px section gap */
+/* the editors prove the collapse; keep a modest gap under the closing line */
 .compareSection {
-  padding-top: 0;
+  padding-top: 96px;
 }
 
-/* heading sized to match the stack frame's "Jac is more efficient…" h2
-   (the .jarCopy override), not the full-size base .h2 */
+.compareSection .body {
+  margin-bottom: 40px;
+}
+
+/* heading sized below the full .h2 so it doesn't compete with the closing line */
 .compareSection .h2 {
   font-size: clamp(32px, 3.4vw, 46px);
+  margin-bottom: 16px;
 }
 
 /* ---------- the ask → so i built jaseci ---------- */
@@ -423,60 +428,296 @@
 
 .hero {
   padding-top: 80px;
-  padding-bottom: 80px;
-  /* wider than the default .section (1200px) so the long headline has room
-     and the abstraction-trend graph renders at a size proportionate to it */
-  max-width: 1600px;
+  padding-bottom: 64px;
 }
 
 .heroGrid {
   display: grid;
-  /* near-even split: the graph is the co-star, so it gets almost half the
-     row. The copy column keeps just enough share that the headline lines
-     ("Jac, the language") never wrap at the 84px cap. (The lede + install box
-     carry a 680px cap and simply fill whatever this column yields — on wide
-     windows they read at the full 680 without taking anything from the graph.) */
-  grid-template-columns: 1.15fr minmax(400px, 1fr);
-  gap: 48px;
-  align-items: stretch;
-  min-height: 620px;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 56px;
+  align-items: center;
 }
 
 .heroCopy {
   display: flex;
   flex-direction: column;
   justify-content: center;
+  /* let this grid item shrink below its content's min-content (the long
+     install command) so it can't push the hero column past the viewport */
+  min-width: 0;
 }
-
-.heroHeadline {
-  /* capped at 84px (was 88) — the shaved headroom goes to the graph column;
-     at 84px the longest line still clears the narrower copy column */
-  font-size: clamp(40px, 5.5vw, 84px);
-  font-weight: 700;
-  line-height: 1.02;
-  letter-spacing: -0.035em;
-  margin-bottom: 32px;
-  /* Always reserve the full 3 lines (line-height 1.02 × 3). The typewriter
-     drops the "AI" line when it types "everything.", which would otherwise
-     collapse a line and shift the whole page down; pinning the height here
-     keeps it rock-steady. */
-  min-height: calc(1.02em * 3);
-}
-
-.heroLede {
-  font-size: 22px;
-  max-width: 680px;
-  line-height: 1.45;
-  font-weight: 300;
-  color: var(--ink-soft);
-}
-
-/* hero visual — the abstraction trendline */
 
 .heroVisual {
   display: flex;
-  align-items: center;
+  align-items: stretch;
   justify-content: center;
+  /* fill the hero's full height so the code panel stretches to match the
+     copy column — the hero's other half, top to bottom */
+  align-self: stretch;
+  min-width: 0;
+}
+
+.heroHeadline {
+  font-size: clamp(26px, 3.4vw, 44px);
+  font-weight: 500;
+  line-height: 1.22;
+  letter-spacing: -0.025em;
+  margin-bottom: 18px;
+}
+
+.heroLede {
+  font-size: 20px;
+  line-height: 1.5;
+  font-weight: 500;
+  color: var(--ink-soft);
+  max-width: 640px;
+}
+
+.heroPoints {
+  list-style: none;
+  margin: 22px 0 0;
+  padding: 0;
+  max-width: 640px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+}
+
+.heroPoints li {
+  position: relative;
+  padding-left: 22px;
+  font-size: 16px;
+  line-height: 1.45;
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+.heroPoints li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 7px;
+  height: 7px;
+  background: var(--accent);
+}
+
+.heroPoints code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  color: var(--foreground);
+  background: var(--hatch);
+  padding: 1px 5px;
+  border: 1px solid var(--border);
+}
+
+/* ---------- bridge — the one idea ---------- */
+
+.bridgeSection {
+  padding-top: 120px;
+  padding-bottom: 120px;
+  max-width: 1560px;
+}
+
+.bridgeLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 56px;
+  align-items: center;
+}
+
+.bridgeHeadline {
+  font-family: var(--font-sans);
+  font-size: clamp(32px, 4.2vw, 52px);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  margin: 0 0 28px;
+  max-width: 16ch;
+}
+
+.bridgeBody {
+  font-family: var(--font-body);
+  font-size: 19px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  max-width: 540px;
+}
+
+.bridgeBody em {
+  font-style: italic;
+  color: var(--foreground);
+}
+
+.inlineCode {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  padding: 0.05em 0.3em;
+  border: 1px solid var(--border);
+  background: var(--background);
+}
+
+.consequences {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  list-style: none;
+  margin: 36px 0 0;
+  padding: 0;
+}
+
+.consequences a {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  color: var(--foreground);
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.consequences a:hover {
+  background: var(--foreground);
+  color: var(--background);
+  border-color: var(--foreground);
+}
+
+/* ---------- capability panels wrapper ---------- */
+
+.panelsSection {
+  padding-top: 40px;
+  padding-bottom: 40px;
+}
+
+/* ---------- object-spatial programming (the one idea) ---------- */
+
+/* the box carries its own border, so the section just gives it room; a modest
+   gap below hands into the capability panels that follow */
+.ospSection {
+  padding-top: 64px;
+  padding-bottom: 64px;
+}
+
+/* ---------- closing line ---------- */
+
+.closingSection {
+  padding: 120px 48px;
+  text-align: center;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.closingLine {
+  font-family: var(--font-sans);
+  font-size: clamp(22px, 3.6vw, 40px);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  margin: 0 auto 36px;
+  max-width: 18ch;
+}
+
+.closingHairline {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.closingHairline i {
+  display: block;
+  width: 48px;
+  height: 1px;
+  background: var(--border);
+  position: relative;
+  overflow: hidden;
+}
+
+.closingHairline i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  transform: translateX(-100%);
+  animation: hairSweep 2.8s ease-in-out infinite;
+}
+
+@keyframes hairSweep {
+  0%,
+  20% {
+    transform: translateX(-100%);
+  }
+  50%,
+  70% {
+    transform: translateX(100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .closingHairline i::after {
+    animation: none;
+    transform: none;
+    opacity: 0.4;
+  }
+}
+
+/* ---------- build-anything matrix ---------- */
+
+.matrixSection .body {
+  margin-bottom: 40px;
+}
+
+.matrix {
+  border: 1px solid var(--border);
+}
+
+.matrixHead,
+.matrixRow {
+  display: grid;
+  grid-template-columns: minmax(140px, 0.4fr) 1fr;
+  gap: 16px;
+  padding: 16px 20px;
+}
+
+.matrixHead {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+  background-image: repeating-linear-gradient(
+    45deg,
+    var(--hatch) 0,
+    var(--hatch) 1px,
+    transparent 1px,
+    transparent 9px
+  );
+}
+
+.matrixRow {
+  border-bottom: 1px solid var(--border);
+  font-size: 15px;
+}
+
+.matrixRow:last-child {
+  border-bottom: none;
+}
+
+.matrixRow code {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--ink-soft);
 }
 
 /* ---------- the F*CK bin — a thin wire-mesh trash can ---------- */
@@ -1179,9 +1420,9 @@
 
 /* ---------- projects (JacPacks showcase) ---------- */
 
-/* widen the projects block beyond the standard 1200 section cap */
+/* widen the projects block beyond the standard section cap */
 .projectsSection {
-  max-width: 1440px;
+  max-width: 1560px;
 }
 
 .projectsLayout {
@@ -1553,7 +1794,7 @@
 /* ---------- final + footer ---------- */
 
 .finalSection {
-  padding: 160px 48px;
+  padding: 120px 48px;
   text-align: center;
   border-bottom: 1px solid var(--border);
 }
@@ -1580,126 +1821,35 @@
   color: var(--muted);
 }
 
-/* the closing "info" band: a full-bleed orange section (mirrors the nav:hover
-   fill — white text on --accent) carrying contacts, communities, and the
-   made-with-love line. Content is contained to the 1200px column like the rest
-   of the site; the orange bleeds edge to edge. */
+/* closing footer band — inverted to the dark backend so it reads as a
+distinct, anchored base. Same token swap as .sectionDark in globals.css:
+re-declaring the dark palette flips the background and every descendant
+(including .footerSimple's var(--muted) text) to the light-on-dark scheme. */
 .siteFooter {
-  background: var(--accent);
-  color: #fff;
+  --background: var(--background-alt);
+  --foreground: #ededed;
+  --border: #ededed;
+  --muted: #a3a3a3;
+  --ink-soft: #d2d2d2;
+  --grey-3: #565656;
+  --grey-4: #333333;
+  --hairline-faint: rgba(255, 255, 255, 0.22);
+  --hatch: rgba(255, 255, 255, 0.08);
+  --tint: rgba(255, 255, 255, 0.08);
+
+  background: var(--background-alt);
+  color: #ededed;
 }
 
-.footerInner {
-  display: grid;
-  grid-template-columns: 1.3fr 2fr;
-  gap: 64px;
+.footerSimple {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 96px 48px 64px;
-}
-
-.footerBrand {
-  min-width: 0;
-}
-
-.footerLogo {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-family: var(--font-mono);
-  font-weight: 700;
-  font-size: 22px;
-  letter-spacing: -0.02em;
-}
-
-/* the logo mark is a dark glyph; flip it to a solid white silhouette so it
-   reads on the orange (brightness(0) invert(1)) */
-.footerMark {
-  width: 26px;
-  height: 26px;
-  filter: brightness(0) invert(1);
-}
-
-.footerTagline {
-  margin-top: 20px;
-  max-width: 320px;
-  font-family: var(--font-body);
-  font-size: 16px;
-  line-height: 1.5;
-  color: rgba(255, 255, 255, 0.88);
-}
-
-.footerSite {
-  display: inline-block;
-  margin-top: 20px;
+  padding: 48px;
   font-family: var(--font-mono);
   font-size: 13px;
-  letter-spacing: 0.04em;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.5);
-  padding-bottom: 2px;
-  transition: border-color 0.15s ease;
-}
-.footerSite:hover {
-  border-bottom-color: #fff;
-}
-
-.footerCols {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 40px;
-}
-
-.footerCol {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  min-width: 0;
-}
-
-.footerColHead {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.62);
-  margin-bottom: 4px;
-}
-
-.footerCol a {
-  font-size: 15px;
-  color: #fff;
-  text-decoration: none;
-  overflow-wrap: anywhere;
-}
-.footerCol a:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.footerBar {
-  border-top: 1px solid rgba(255, 255, 255, 0.28);
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 28px 48px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 24px;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.82);
-}
-
-.footerLove {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.footerHeart {
-  font-size: 13px;
-  color: #fff;
+  line-height: 1.6;
+  color: var(--muted);
+  text-align: center;
 }
 
 /* ---------- responsive ---------- */
@@ -1709,6 +1859,25 @@
     grid-template-columns: 1fr;
     gap: 48px;
     min-height: auto;
+  }
+
+  .bridgeLayout {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+
+  .bridgeHeadline {
+    max-width: none;
+  }
+
+  .closingSection {
+    padding: 80px 24px;
+  }
+
+  .matrixHead,
+  .matrixRow {
+    grid-template-columns: 1fr;
+    gap: 6px;
   }
 
   /* tighten the row gap on small screens (already stacked) */
@@ -1735,8 +1904,94 @@
     padding: 16px 24px;
   }
 
+  /* hamburger button reveal */
+  .menuToggle {
+    display: inline-flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    color: inherit;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+  }
+
+  .menuToggle span {
+    display: block;
+    width: 22px;
+    height: 2px;
+    background: currentColor;
+    transition: transform 0.25s ease, opacity 0.2s ease;
+  }
+
+  /* bars fold into an X: outer bars move to centre line and rotate, middle
+     fades. translateY = span height (2px) + gap (5px) = 7px to meet the
+     centre bar. */
+  .menuToggleOpen span:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+  }
+  .menuToggleOpen span:nth-child(2) {
+    opacity: 0;
+  }
+  .menuToggleOpen span:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+
+  /* backdrop only renders (JSX) when the menu is open; on mobile it fills
+     the viewport behind the dropdown so a tap outside closes the menu. */
+  .menuBackdrop {
+    position: fixed;
+    inset: 0;
+    display: block;
+    border: none;
+    padding: 0;
+    margin: 0;
+    background: rgba(0, 0, 0, 0.5);
+    cursor: pointer;
+  }
+
+  /* nav links become a hamburger dropdown on mobile — the inline row is
+     hidden and re-opened as a vertical panel under the nav. The same .navLinks
+     DOM is reused (single source of truth); .navLinksOpen flips display on.
+     The panel is positioned absolutely against .nav (position: relative) so it
+     tracks the floating box in the detached state too. */
   .navLinks {
-    gap: 16px;
+    position: absolute;
+    top: calc(100% + 12px);
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 8px 0;
+    background-color: var(--background);
+    background-image: repeating-linear-gradient(
+      45deg,
+      var(--hatch) 0,
+      var(--hatch) 1px,
+      transparent 1px,
+      transparent 9px
+    );
+    border: 1px solid var(--border);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    display: none;
+  }
+
+  .navLinksOpen {
+    display: flex;
+  }
+
+  .navLinks a {
+    width: 100%;
+    padding: 12px 24px;
+  }
+
+  .navLinks a.navIcon {
+    padding: 12px 24px;
   }
 
   .section {
@@ -1802,22 +2057,8 @@
     padding: 96px 24px;
   }
 
-  .footerInner {
-    grid-template-columns: 1fr;
-    gap: 48px;
-    padding: 64px 24px 48px;
-  }
-
-  .footerCols {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 32px;
-  }
-
-  .footerBar {
-    padding: 24px;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
+  .footerSimple {
+    padding: 32px 24px;
   }
 
   .jarLabel {

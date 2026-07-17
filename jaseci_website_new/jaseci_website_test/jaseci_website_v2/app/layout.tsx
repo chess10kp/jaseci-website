@@ -15,15 +15,11 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Jac — The solution to 50 years of developer's hell",
+  title: "The Jac programming language",
   description:
-    "Jac, the language for everything",
+    "Jac combines typed AI operations, graph-native data, persistent backend logic, APIs, and frontend interfaces while retaining Python-like semantics.",
+  icons: "/jaseci-logo.png",
 };
-
-// Runs before anything paints (parser-blocking, first thing in <body>) so a
-// returning dark-mode visitor never flashes white: saved choice first, then
-// the OS preference. ThemeToggle (in the nav) flips data-theme + this key.
-const THEME_INIT = `(function(){try{var t=localStorage.getItem("jac-theme");if(t!=="dark"&&t!=="light"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.dataset.theme=t;}catch(e){}})();`;
 
 export default function RootLayout({
   children,
@@ -31,15 +27,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    // suppressHydrationWarning: the theme script mutates data-theme on <html>
-    // before React hydrates, which is an expected server/client mismatch
-    <html
-      lang="en"
-      className={`${geist.variable} ${jetbrainsMono.variable}`}
-      suppressHydrationWarning
-    >
+    <html lang="en" className={`${geist.variable} ${jetbrainsMono.variable}`}>
       <body>
-        <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
         {/*
           Adobe Fonts — Mr Eaves XL Sans (the paragraph face; see --font-body in
           globals.css). It's licensed, so it loads only through YOUR Adobe
@@ -51,6 +40,20 @@ export default function RootLayout({
           Until the kit is live, paragraphs fall back to the current sans — no
           visual change. React 19 hoists this <link> into <head> automatically.
         */}
+        {/*
+          Work Sans — the site's primary sans/body face, loaded from Google
+          Fonts. Hoisted into <head> by React 19 automatically.
+        */}
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+          rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossOrigin="anonymous"
+        />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Work+Sans:ital,wght@0,100..900;1,100..900&display=swap"
+          rel="stylesheet"
+        />
         {/* <link rel="stylesheet" href="https://use.typekit.net/YOUR_KIT_ID.css" /> */}
         {children}
       </body>

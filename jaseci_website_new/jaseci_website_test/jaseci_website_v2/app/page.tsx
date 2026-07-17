@@ -1,466 +1,88 @@
-import type { CSSProperties } from "react";
 import styles from "./page.module.css";
 import NavDetach from "./components/NavDetach";
-import FallingImages from "./components/FallingImages";
-import AbstractionTrend from "./components/AbstractionTrend";
+import Navbar from "./components/Navbar";
+import SectionReveal from "./components/SectionReveal";
 import InstallBox from "./components/InstallBox";
-import ManifestoAccordion from "./components/ManifestoAccordion";
-import LineageBloom from "./components/LineageBloom";
-import EvolutionBox from "./components/EvolutionBox";
-import ProofGrid from "./components/ProofGrid";
-import BlockTower from "./components/BlockTower";
+import HeroCode from "./components/HeroCode";
+import GraphIdea from "./components/GraphIdea";
+import OspBox from "./components/OspBox";
+import CapabilityPanels from "./components/CapabilityPanels";
+import WhyJac from "./components/WhyJac";
+import UseCases from "./components/UseCases";
 import BlackHole from "./components/BlackHole";
 import NeuralNetwork from "./components/NeuralNetwork";
-import CodeCompare from "./components/CodeCompare";
-import ThemeToggle from "./components/ThemeToggle";
-
-
-// The frameworks to toss in the bin — each drops in as an orange hexagon that
-// flips to the logo (forced white-on-black) on hover. SVGs live at
-// /public/jar/*.svg; drop each project's official mark in at the same path
-// (bump ?v= to force a refetch).
-const JAR_IMAGES = [
-  { src: "/jar/langchain.svg?v=5", alt: "LangChain" },
-  { src: "/jar/langgraph.svg?v=2", alt: "LangGraph" },
-  { src: "/jar/llamaindex.svg?v=2", alt: "LlamaIndex" },
-  { src: "/jar/pydanticai.svg?v=1", alt: "Pydantic AI" },
-  { src: "/jar/crewai.svg?v=2", alt: "CrewAI" },
-  { src: "/jar/autogen.svg?v=2", alt: "AutoGen" },
-  { src: "/jar/dspy.svg?v=2", alt: "DSPy" },
-  { src: "/jar/haystack.svg?v=2", alt: "Haystack" },
-];
-
-// 12 ecosystem modules — 2 rows of 6. jac-client and jac-scale ship expanded
-// (the same skyline slots as before); every other box expands on hover.
-// Every stat line shows its word at rest ("0 Prompts", "1 Command", …) since
-// the bare numbers repeat across tiles.
-type EcosystemModule = {
-  name: string;
-  stat: string;
-  // small mark trailing the number (×, %, °, …). For 1L / 1G it's an
-  // abbreviation the expanded word completes — see accentExpands.
-  statAccent?: string;
-  // the word that fades in after the number once the tile expands
-  statWord?: string;
-  // when true statWord shows in the resting state, not just on expand — for
-  // stats whose bare accent reads as cryptic on its own (1L → "1 Language",
-  // N+ → "N+ Machines")
-  statWordStatic?: boolean;
-  // when true the accent letter gives way to statWord on expand, so the stat
-  // reads "1 Language" rather than "1L Language"
-  accentExpands?: boolean;
-  // which half of the stat line gets the orange accent: by default the leading
-  // number is orange; when true the completing word is orange instead (number
-  // goes black). Scattered across tiles so the accent reads as random.
-  accentWord?: boolean;
-  // GitHub location this module maps to — the whole box becomes an anchor to
-  // its source (opens in a new tab). Several modules share a repo/dir (the
-  // jaclang trio, the jac-scale trio).
-  href?: string;
-  desc: string;
-  // the install command / syntax token shown in mono under the description
-  // ("pip install byllm", "jac nacompile", "@schedule", …)
-  pip?: string;
-  active?: boolean;
-};
-
-const ECOSYSTEM_MODULES: EcosystemModule[][] = [
-  [
-    {
-      name: "byLLM",
-      href: "https://github.com/jaseci-labs/jaseci/tree/main/jac/jaclang/byllm",
-      stat: "0",
-      statWord: "Prompts",
-      statWordStatic: true,
-      desc: "No prompt engineering. Python could not — byLLM did. Write a function signature and the compiler writes the prompt for you.",
-      pip: "jac install byllm",
-    },
-    {
-      name: "Jac Console",
-      href: "https://github.com/jaseci-labs/jaseci/blob/main/jac/jaclang/cli/console.jac",
-      stat: "0",
-      statWord: "Installs",
-      statWordStatic: true,
-      accentWord: true,
-      desc: "Better developer experience. Python could not — Jac's console did. Rich-formatted CLI output with themes, panels, and spinners, built straight into jaclang core.",
-      pip: "built into jac",
-    },
-    {
-      name: "jac-client",
-      href: "https://github.com/jaseci-labs/jac-client",
-      stat: "0",
-      statWord: "Middleware",
-      statWordStatic: true,
-      accentWord: true,
-      desc: "No middleware. Python could not — jac-client did. Call your backend from React-style components with zero glue code.",
-      pip: "[plugins.client]",
-      active: true,
-    },
-    {
-      name: "jac-shadcn",
-      href: "https://github.com/jaseci-labs/jac-shadcn",
-      stat: "0",
-      statWord: "CSS",
-      statWordStatic: true,
-      desc: "Pre-built UI. Python could not — jac-shadcn did. Drop in beautiful, customizable components without leaving Jac.",
-      pip: "jac add --shadcn",
-    },
-    {
-      name: "jac-mcp",
-      href: "https://github.com/jaseci-labs/jaseci/tree/main/jac/jaclang/cli/mcp",
-      stat: "0",
-      statWord: "Docs",
-      statWordStatic: true,
-      accentWord: true,
-      desc: "AI-assisted coding. Python could not — jac-mcp did. Give any AI coding assistant deep knowledge of Jac through the Model Context Protocol.",
-      pip: "jac mcp",
-    },
-    {
-      name: "jac-scale",
-      href: "https://github.com/jaseci-labs/jaseci/tree/main/jac/jaclang/scale",
-      stat: "0",
-      statWord: "Config",
-      statWordStatic: true,
-      desc: "Faster deployment. Python could not — jac-scale did. Scale to Kubernetes without writing a single YAML file.",
-      pip: "jac start --scale",
-      active: true,
-    },
-  ],
-  [
-    {
-      name: "OSP",
-      href: "https://github.com/jaseci-labs/jaseci/tree/main/jac/jaclang/compiler",
-      stat: "0",
-      statWord: "SQL",
-      statWordStatic: true,
-      accentWord: true,
-      desc: "Built into jaclang. No graph library. Python could not — OSP did. Model your entire domain as nodes, edges, and walkers that traverse them — no Neo4j, no NetworkX.",
-    },
-    {
-      name: "Codespaces",
-      href: "https://github.com/jaseci-labs/jaseci/tree/main/jac/native",
-      stat: "3",
-      statWord: "Targets",
-      statWordStatic: true,
-      desc: "Built into jaclang. One language, three targets. Python could not — Codespaces did. Compile to Python bytecode, JavaScript, and native machine code from the same file.",
-      pip: "to sv: / to cl: / to na:",
-    },
-    {
-      name: "Native Compilation",
-      href: "https://github.com/jaseci-labs/jaseci/tree/main/jac/native",
-      stat: "C",
-      statAccent: "-level",
-      statWord: "Fast",
-      statWordStatic: true,
-      desc: "Built into jaclang. Bare-metal speed. Python could not — native compilation did. Compile Jac to LLVM machine code — no Python runtime, no external compiler, no external linker.",
-      pip: "jac nacompile",
-    },
-    {
-      name: "Built-in Auth",
-      href: "https://github.com/jaseci-labs/jaseci/tree/main/jac/jaclang/scale",
-      stat: "0",
-      statWord: "Auth Code",
-      statWordStatic: true,
-      accentWord: true,
-      desc: "Built into Jac Scale. Per-user isolation. Python could not — Jac's auth runtime did. Each user gets their own root graph with zero auth middleware code.",
-      pip: "jacLogin / jacSignup / def:priv",
-    },
-    {
-      name: "WebSockets & Webhooks",
-      href: "https://github.com/jaseci-labs/jaseci/tree/main/jac/jaclang/scale",
-      stat: "1",
-      statWord: "Decorator",
-      statWordStatic: true,
-      desc: "Built into Jac Scale. Real-time communication. Python could not — Jac Scale did. Turn any walker into a WebSocket or webhook endpoint with a single decorator — HMAC verification, API keys, and connection management included.",
-    },
-    {
-      name: "Scheduled Tasks",
-      href: "https://github.com/jaseci-labs/jaseci/tree/main/jac/jaclang/scale",
-      stat: "1",
-      statWord: "Line",
-      statWordStatic: true,
-      accentWord: true,
-      desc: "Built into Jac Scale. Background jobs. Python could not — @schedule did. Cron jobs and interval tasks as a decorator on any walker or function — no Celery, no task queue, no separate worker process.",
-      pip: "@schedule",
-    },
-  ],
-];
-
-// The ecosystem skyline is hand-tuned, not generated: each column declares how
-// many boxes stack in it (1–4) and how tall it stands (% of the row). Both are
-// deliberately irregular — the box counts vary and the heights jump and dip
-// rather than climbing evenly — so it reads as a skyline, not a clean staircase.
-// Box counts sum to 12.
-const ECOSYSTEM_LAYOUT = [
-  { boxes: 1, h: 44 },
-  { boxes: 2, h: 64 },
-  { boxes: 1, h: 52 },
-  { boxes: 4, h: 94 },
-  { boxes: 1, h: 68 },
-  { boxes: 3, h: 100 },
-];
-const ECOSYSTEM_COLUMNS = (() => {
-  const flat = ECOSYSTEM_MODULES.flat();
-  let idx = 0;
-  return ECOSYSTEM_LAYOUT.map(({ boxes, h }) => {
-    const modules = flat.slice(idx, idx + boxes);
-    idx += boxes;
-    return { h, modules };
-  });
-})();
-
-// One skyline column: the bordered stat/name/desc boxes for its modules. Shared
-// by the left columns and the two that ride on top of the CTA.
-function EcoColumn({
-  col,
-}: {
-  col: { h: number; modules: EcosystemModule[] };
-}) {
-  return (
-    <div className={styles.stairCol} style={{ "--h": col.h } as CSSProperties}>
-      {col.modules.map((mod) => {
-        const boxClassName = `${styles.bentoBox} ${
-          mod.active ? styles.bentoBoxActive : ""
-        }`;
-        const boxInner = (
-          <>
-            <div className={styles.bentoStat}>
-              {/* accent lands on the number by default, or on the word when
-                  accentWord is set — scattered per tile so it reads as random */}
-              <span className={mod.accentWord ? undefined : styles.accent}>
-                {mod.stat}
-              </span>
-              {mod.statAccent ? (
-                <span
-                  className={`${styles.accent} ${
-                    mod.accentExpands ? styles.bentoAccentSwap : ""
-                  }`}
-                >
-                  {mod.statAccent}
-                </span>
-              ) : null}
-              {mod.statWord ? (
-                <span
-                  className={`${styles.bentoStatWord} ${
-                    mod.statWordStatic ? styles.bentoStatWordStatic : ""
-                  } ${mod.accentWord ? styles.accent : ""}`}
-                >
-                  {mod.statWord}
-                </span>
-              ) : null}
-            </div>
-            <div className={styles.bentoContent}>
-              <div className={styles.bentoName}>{mod.name}</div>
-              <p className={styles.bentoDesc}>{mod.desc}</p>
-              {mod.pip ? (
-                <div className={styles.bentoPip}>{mod.pip}</div>
-              ) : null}
-            </div>
-          </>
-        );
-        // the global `a` rule inherits color and drops underline, and .bentoBox
-        // owns display/border, so the anchor renders identically to the div
-        return mod.href ? (
-          <a
-            key={mod.name}
-            href={mod.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={boxClassName}
-          >
-            {boxInner}
-          </a>
-        ) : (
-          <div key={mod.name} className={boxClassName}>
-            {boxInner}
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
-// "Developers needed more." — the evolution story as a statement slab:
-// headline set large on the frame, the full story paragraph slides in
-// as an orange drawer on hover
-const LEAP_COPY = {
-  // the \n forces the break before "C-ABI" (the headline renders pre-line)
-  headline: "So, Jac became npm, PyPI and\nC-ABI interoperable.",
-  body: "Jac was C-level fast by itself, compiling down to native machine code, but when teamed up with React for the frontend, and then CORS config for the middleware, and then Vercel for deployment, things slowed down. So, in the latest Jac, we decided to have those dependencies built into Jac. Now, when building your AI application, all you need is Jac. But what should we call this individual stack in layman’s terms? What should the solution to multiple problems be dubbed as?",
-};
 
 export default function Home() {
   return (
     <div className={styles.page}>
       <NavDetach />
-      <div className={styles.navDock}>
-        <nav className={styles.nav}>
-          <div className={styles.brand}>
-            <img className={styles.brandMark} src="/jaseci-logo.png" alt="Jaseci" />
-            JAC
-          </div>
-          <div className={styles.navLinks}>
-            <a
-              href="https://www.jaseci.org/built-with-jaseci"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Projects
-            </a>
-            <a
-              href="https://blogs.jaseci.org/blog"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Blog
-            </a>
-            <a
-              href="https://docs.jaseci.org/quick-guide/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Docs
-            </a>
-            <a
-              href="https://discord.gg/SJydGR9hrQ"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Community
-            </a>
-            <ThemeToggle />
-          </div>
-          {/* registration-mark corners — fade in when the nav detaches */}
-          <span aria-hidden className={`${styles.corner} ${styles.cornerTL}`} />
-          <span aria-hidden className={`${styles.corner} ${styles.cornerTR}`} />
-          <span aria-hidden className={`${styles.corner} ${styles.cornerBL}`} />
-          <span aria-hidden className={`${styles.corner} ${styles.cornerBR}`} />
-        </nav>
-      </div>
+      <Navbar />
 
-      {/* ---------- HERO ---------- */}
-
+      {/* ---------- 1 · HERO ---------- */}
+      <SectionReveal>
+      <div className="heroBand">
       <section className={`${styles.section} ${styles.hero}`}>
         <div className={styles.heroGrid}>
           <div className={styles.heroCopy}>
             <h1 className={styles.heroHeadline}>
-              Jac, the language for everything
+              One application model across client, server, and your data.
             </h1>
-            <p className={styles.heroLede}>
-              Jac is a Python-like programming language that integrates typed
-              AI operations, graph-native data, persistence, APIs, and frontend
-              development into one application model.
+            <p className={`${styles.heroLede}`}>
+              Jac is a modern programming langauge makes persistence, APIs, the frontend, and AI capabilities language features, not frameworks you assemble.
             </p>
+            <ul className={styles.heroPoints}>
+              <li>Fast development with static type checking everywhere</li>
+              <li>Graph native programming model</li>
+              <li>One click deploy to production to any database</li>
+              <li>Built on PyPI and npm ecosystems</li>
+            </ul>
             <InstallBox />
           </div>
-
           <div className={styles.heroVisual}>
-            <AbstractionTrend />
+            <HeroCode />
           </div>
         </div>
       </section>
+      </div>
+      </SectionReveal>
 
-      {/* ---------- THE STACK — abstractions piled on Python ---------- */}
+      {/* ---------- 4 · WHY JAC (four pillars) ---------- */}
+      <SectionReveal>
+        <WhyJac />
+      </SectionReveal>
 
-      <section
-        className={`${styles.section} ${styles.jarSection} ${styles.stackSection}`}
-      >
-        <div className={styles.jarColumn}>
-          <BlockTower />
-        </div>
-        <div className={styles.jarCopy}>
-          <h2 className={styles.h2}>Jac is more efficient than Python and its abstractions.</h2>
-          <ManifestoAccordion variant="tower" />
-        </div>
-      </section>
+      {/* ---------- 2 · OBJECT-SPATIAL PROGRAMMING (the one idea) ---------- */}
+      <SectionReveal>
+      <div className="sectionDark">
+        <section className={`${styles.section} ${styles.ospSection}`}>
+          <OspBox />
+        </section>
+      </div>
+      </SectionReveal>
 
-      {/* ---------- THE RECEIPT — the same to-do app, built twice ---------- */}
-
-      <section className={`${styles.section} ${styles.compareSection}`}>
-        <h2 className={styles.h2}>The same to-do app, built twice.</h2>
-        <CodeCompare />
-      </section>
-
-      {/* ---------- PROOF ---------- */}
-
-      <ProofGrid />
-
-      {/* ---------- THE ASK → SO I BUILT JASECI ---------- */}
-
-      <section className={styles.section}>
-        <div className={styles.askEcoLayout}>
-          {/* TOP — the copy + the evolution beat as a single hover-expanding box */}
-          <div className={styles.askEcoContent}>
-            <h2 className={styles.h2}>
-              Developers needed <s className={styles.strikeMore}>more</s>{" "}
-              <span className={styles.accent}>interop.</span>
-            </h2>
-            <EvolutionBox headline={LEAP_COPY.headline} body={LEAP_COPY.body} />
-          </div>
-
-          {/* BOTTOM — Jac → Jaseci, blooming into the ecosystem tree */}
-          <div className={styles.askVisual}>
-            <LineageBloom />
-          </div>
-        </div>
-      </section>
-
-      {/* ---------- ECOSYSTEM — the full-width staircase ---------- */}
-
-      <section className={`${styles.section} ${styles.ecoSection}`}>
-        <div className={styles.ecoStage}>
-          <h2 className={`${styles.h2} ${styles.stairHeader}`} id="ecosystem">
-            We built Jaseci.
-            <br />
-            The Ecosystem.
-          </h2>
-
-          <div className={styles.bento} id="ecosystem-grid">
-            {ECOSYSTEM_COLUMNS.slice(0, -2).map((col, c) => (
-              <EcoColumn col={col} key={c} />
-            ))}
-
-            {/* the two rightmost columns ride on top of the CTA so it expands
-                and shrinks with the accordion too */}
-            <div className={styles.ctaGroup}>
-              <div className={styles.ctaGroupTop}>
-                {ECOSYSTEM_COLUMNS.slice(-2).map((col, c) => (
-                  <EcoColumn col={col} key={c} />
-                ))}
-              </div>
-              <a href="#ecosystem-grid" className={styles.ecoCta}>
-                See the full ecosystem →
-              </a>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* ---------- 5 · USE JAC FOR (scroll-driven use cases) ---------- */}
+      <SectionReveal>
+        <UseCases />
+      </SectionReveal>
 
       {/* ---------- PROJECTS ---------- */}
-
+      <SectionReveal>
+      <div className="sectionDark">
       <section
         className={`${styles.section} ${styles.projectsSection}`}
         id="projects"
       >
         <div className={styles.projectsLayout}>
-          {/* LEFT — the why */}
           <div className={styles.projectsIntro}>
             <h2 className={`${styles.h2} ${styles.whyHeading}`}>
-              Why did you
-              <br />
-              start coding?
+              Built with Jac
             </h2>
             <p className={styles.body}>
-              When Dennis Ritchie built C over 50 years ago, his philosophy was
-              that people should spend their time coding something innovative,
-              nothing else. His instinct was to take away the boilerplate, like
-              registers, that stood between us and human ideation. We want to
-              replicate that same philosophy today, and take away that
-              boilerplate and give devs more time.
+              Real applications written in the same language that runs their data,
+              APIs, and UI.
             </p>
           </div>
 
-          {/* RIGHT — four clickable JacPacks + vertical banner */}
           <div className={styles.projectsShowcase}>
             <div className={styles.projectsCards}>
               <a
@@ -529,14 +151,9 @@ export default function Home() {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                {/* live three.js black hole — fills the card, fades in on hover
-                    and back out on leave; falls back to /blackhole.gif without
-                    WebGL2 */}
                 <BlackHole className={styles.blackholeCanvas} />
                 <div className={styles.projectCardTop}>
-                  <span className={styles.projectCardMeta}>
-                    Built in 4 Days
-                  </span>
+                  <span className={styles.projectCardMeta}>Built in 4 Days</span>
                   <span className={styles.projectCardArrow} aria-hidden="true">
                     ↗
                   </span>
@@ -558,9 +175,6 @@ export default function Home() {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                {/* live three.js neural network — fills the card, fades in on
-                    hover and back out on leave; falls back to /network.gif
-                    without WebGL2 */}
                 <NeuralNetwork className={styles.networkCanvas} />
                 <div className={styles.projectCardTop}>
                   <span className={styles.projectCardMeta}>Built solo</span>
@@ -580,7 +194,6 @@ export default function Home() {
               </a>
             </div>
 
-            {/* FAR RIGHT — vertical "See more JacPacks" banner */}
             <a
               className={styles.jacpacksBanner}
               href="https://github.com/jaseci-labs/jacpacks/tree/main"
@@ -589,180 +202,27 @@ export default function Home() {
               aria-label="See more JacPacks"
             >
               <div className={styles.jacpacksTrack} aria-hidden="true">
-                <span className={styles.jacpacksPhrase}>
-                  See more JacPacks →
-                </span>
-                <span className={styles.jacpacksPhrase}>
-                  See more JacPacks →
-                </span>
-                <span className={styles.jacpacksPhrase}>
-                  See more JacPacks →
-                </span>
-                <span className={styles.jacpacksPhrase}>
-                  See more JacPacks →
-                </span>
-                <span className={styles.jacpacksPhrase}>
-                  See more JacPacks →
-                </span>
-                <span className={styles.jacpacksPhrase}>
-                  See more JacPacks →
-                </span>
-                <span className={styles.jacpacksPhrase}>
-                  See more JacPacks →
-                </span>
-                <span className={styles.jacpacksPhrase}>
-                  See more JacPacks →
-                </span>
+                {Array.from({ length: 8 }, (_, i) => (
+                  <span className={styles.jacpacksPhrase} key={i}>
+                    See more JacPacks →
+                  </span>
+                ))}
               </div>
             </a>
           </div>
         </div>
       </section>
+      </div>
+      </SectionReveal>
 
-      {/* ---------- THE F*CK BIN (relocated) — moved to the page bottom so it
-          no longer interrupts the main flow; kept as an alternate "frame" to
-          gauge whether readers prefer the jar over the block-tower stack ---------- */}
-
-      <section className={`${styles.section} ${styles.jarSection}`}>
-        <div className={styles.jarColumn}>
-          <div className={styles.jar}>
-            <div className={styles.jarLabel}>F*CK</div>
-            <div className={styles.jarBody}>
-              <FallingImages
-                images={JAR_IMAGES}
-                variant="hex"
-                maxSize={110}
-                trigger="scroll"
-                gravity={1.1}
-                mouseConstraintStiffness={0.18}
-                backgroundColor="transparent"
-              />
-            </div>
-          </div>
-        </div>
-        <div className={styles.jarCopy}>
-          <h2 className={styles.h2}>Jac is more efficient than Python and its abstractions.</h2>
-          <ManifestoAccordion />
-        </div>
-      </section>
-
+      <SectionReveal>
       <footer className={styles.siteFooter}>
-        <div className={styles.footerInner}>
-          <div className={styles.footerBrand}>
-            <div className={styles.footerLogo}>
-              <img
-                className={styles.footerMark}
-                src="/jaseci-logo.png"
-                alt="Jaseci"
-              />
-              JAC
-            </div>
-            <p className={styles.footerTagline}>
-              A superset of Python for agents, apps, and AI — built to end 50
-              years of developer&apos;s hell.
-            </p>
-            <a
-              className={styles.footerSite}
-              href="https://www.jaseci.org/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              jaseci.org ↗
-            </a>
-          </div>
-
-          <nav className={styles.footerCols} aria-label="Footer">
-            <div className={styles.footerCol}>
-              <div className={styles.footerColHead}>Explore</div>
-              <a
-                href="https://www.jaseci.org/built-with-jaseci"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Projects
-              </a>
-              <a
-                href="https://blogs.jaseci.org/blog"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Blog
-              </a>
-              <a
-                href="https://docs.jaseci.org/quick-guide/"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Docs
-              </a>
-            </div>
-            <div className={styles.footerCol}>
-              <div className={styles.footerColHead}>Community</div>
-              <a
-                href="https://discord.gg/SJydGR9hrQ"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Discord
-              </a>
-              <a
-                href="https://github.com/jaseci-labs/jaseci"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                GitHub
-              </a>
-              <a
-                href="https://www.linkedin.com/company/jaseci-labs/"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                LinkedIn
-              </a>
-              <a
-                href="https://www.youtube.com/@Jac-Jaseci"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                YouTube
-              </a>
-              <a
-                href="https://blogs.jaseci.org/"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Blog
-              </a>
-            </div>
-            <div className={styles.footerCol}>
-              <div className={styles.footerColHead}>Contact</div>
-              <a href="mailto:impact@jaseci.org">impact@jaseci.org</a>
-              <a
-                href="https://jaseci.engin.umich.edu/"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Michigan Lab
-              </a>
-              <a
-                href="https://www.jaseci.org/"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                jaseci.org
-              </a>
-            </div>
-          </nav>
-        </div>
-
-        <div className={styles.footerBar}>
-          <div>© 2026 Jaseci Labs</div>
-          <div className={styles.footerLove}>
-            Made with <span className={styles.footerHeart}>♥</span> by the Jaseci
-            community
-          </div>
-        </div>
+        <p className={styles.footerSimple}>
+          © 2026 Jac contributors. Jac is free and open source software
+          released under the MIT license. Made with ❤️ by Jaseci Labs.
+        </p>
       </footer>
+      </SectionReveal>
     </div>
   );
 }

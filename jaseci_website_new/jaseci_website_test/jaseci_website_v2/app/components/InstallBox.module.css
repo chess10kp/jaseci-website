@@ -1,55 +1,10 @@
-/* Install box modelled on bun.sh's — OS tabs riding on top of an accent-bordered
-   terminal block, with a copy button. Rebuilt on the site's locked palette:
-   white surface, hairline tabs, orange (--accent) active tab + block border. */
+/* Install box — multi-line terminal with copy. Orange border, mono, sharp. */
 
 .box {
   width: 100%;
-  max-width: 680px; /* aligns under .heroLede (same max-width) */
-  margin-top: 32px;
-}
-
-.tabRow {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  flex-wrap: wrap;
-  row-gap: 8px;
-}
-
-.tabs {
-  display: flex;
-  flex-direction: row;
-}
-
-/* tabs sit flush as a connected group; the shared edge collapses via -2px */
-.tab + .tab {
-  margin-left: -2px;
-}
-
-.tab {
-  cursor: pointer;
-  border: 2px solid var(--muted);
-  border-bottom: none;
-  background: var(--background);
-  color: var(--muted); /* gray at rest; darkens to black on hover */
-  padding: 6px 16px;
-  font-family: var(--font-sans);
-  font-size: 0.95rem;
-  line-height: 1.2;
-  transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
-}
-
-.tab:hover:not(.tabActive) {
-  color: var(--foreground);
-  border-color: var(--foreground);
-}
-
-.tabActive {
-  position: relative; /* draw the active tab over its neighbour's edge */
-  z-index: 1;
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #fff;
+  max-width: 680px;
+  min-width: 0;
+  margin-top: 36px;
 }
 
 .source {
@@ -73,30 +28,48 @@
   position: relative;
   border: 2px solid var(--accent);
   background: var(--background);
-  padding: 18px 56px 18px 20px; /* right padding clears the copy button */
+  padding: 18px 56px 18px 20px;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .pre {
   margin: 0;
-  /* a command longer than the box ellipsizes ("curl -fsSL https://raw.gi…")
-     instead of scrolling; the copy button still copies the full string */
-  overflow: hidden;
-  text-overflow: ellipsis;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;       /* Firefox */
+  -ms-overflow-style: none;   /* IE/Edge legacy */
+}
+
+.pre::-webkit-scrollbar {
+  display: none;               /* Chrome/Safari/Edge */
 }
 
 .code {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
   font-family: var(--font-mono);
-  font-size: 1.05rem;
-  line-height: 1.4;
+  font-size: 0.92rem;
+  line-height: 1.45;
   color: var(--foreground);
+}
+
+.line {
+  display: block;
   white-space: pre;
+}
+
+.prompt {
+  color: var(--accent);
+  margin-right: 0.55em;
+  user-select: none;
 }
 
 .copy {
   position: absolute;
-  top: 50%;
+  top: 16px;
   right: 10px;
-  transform: translateY(-50%);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -116,7 +89,6 @@
   color: var(--foreground);
 }
 
-/* copied — flash the check in the brand orange */
 .copyDone {
   opacity: 1;
   color: var(--accent);
@@ -125,4 +97,10 @@
 .copy svg {
   width: 28px;
   height: 28px;
+}
+
+@media (max-width: 640px) {
+  .code {
+    font-size: 0.78rem;
+  }
 }

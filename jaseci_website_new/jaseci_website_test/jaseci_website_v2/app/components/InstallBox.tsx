@@ -4,78 +4,50 @@ import { useState } from "react";
 import styles from "./InstallBox.module.css";
 
 /* ───────────────────────────────────────────────
-   InstallBox — the hero's "get started" panel, modelled on bun.sh's install
-   box: two OS tabs sitting on an accent-bordered terminal block with a copy
-   button. Rebuilt in CSS Modules on the site's locked palette (white surface,
-   orange --accent). Linux/macOS runs the official curl installer; Windows
-   runs the same installer through WSL (jaclang no longer ships via pip, and
-   upstream's native PowerShell installer is still "coming soon"; see
-   scripts/install.sh in the jaseci repo). Long commands ellipsize visually (see .pre in the
-   module css) but the copy button always copies the full string.
+   InstallBox — hero get-started block. Two commands
+   that prove the toolchain is real: install, scaffold.
+   Copy grabs the full block; docs link below.
    ─────────────────────────────────────────────── */
 
-const TABS = [
-  {
-    id: "posix",
-    label: "Linux & macOS",
-    command:
-      "curl -fsSL https://jaseci.org/install | bash",
-  },
+const COMMANDS = [
+  "curl -fsSL https://jaseci.org/install | bash",
 ] as const;
 
-type TabId = (typeof TABS)[number]["id"];
+const BLOCK = COMMANDS.join("\n");
 
 export default function InstallBox() {
-  const [active, setActive] = useState<TabId>("posix");
   const [copied, setCopied] = useState(false);
-
-  const current = TABS.find((t) => t.id === active) ?? TABS[0];
 
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(current.command);
+      await navigator.clipboard.writeText(BLOCK);
       setCopied(true);
       setTimeout(() => setCopied(false), 1600);
     } catch {
-      /* clipboard blocked (insecure context / denied) — leave state untouched */
+      /* clipboard blocked — leave state untouched */
     }
   };
 
   return (
     <div className={styles.box}>
-      <div className={styles.tabRow}>
-        <div
-          className={styles.tabs}
-          role="tablist"
-          aria-label="Install command by platform"
-        >
-          {TABS.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              role="tab"
-              aria-selected={active === t.id}
-              className={`${styles.tab} ${
-                active === t.id ? styles.tabActive : ""
-              }`}
-              onClick={() => setActive(t.id)}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
       <div className={styles.codeBlock}>
-        {/* title shows the full command on hover when it's ellipsized */}
-        <pre className={styles.pre} title={current.command}>
-          <code className={styles.code}>{current.command}</code>
+        <pre className={styles.pre}>
+          <code className={styles.code}>
+            {COMMANDS.map((line) => (
+              <span key={line} className={styles.line}>
+                <span className={styles.prompt} aria-hidden="true">
+                  $
+                </span>
+                {line}
+              </span>
+            ))}
+          </code>
         </pre>
         <button
           type="button"
           className={`${styles.copy} ${copied ? styles.copyDone : ""}`}
           onClick={copy}
-          aria-label={copied ? "Copied" : "Copy install command"}
+          aria-label={copied ? "Copied" : "Copy install commands"}
         >
           {copied ? (
             <svg

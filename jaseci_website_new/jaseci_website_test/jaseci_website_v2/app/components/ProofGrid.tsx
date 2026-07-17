@@ -12,30 +12,15 @@ import CaseStudyCarousel from "./CaseStudyCarousel";
    Pure server component — no client JS.
    ─────────────────────────────────────────────── */
 
-// Logos render B&W and pop to their real brand colors on hover. umich + nsf
-// already carry real color, so a grayscale filter that lifts on hover does it.
-// nvidia.svg is a single black wordmark with no colour of its own, so it's drawn
-// as a CSS mask and tinted NVIDIA green (#76b900) on hover instead.
-const LOGOS = [
-  { src: "/logos/nvidia.svg", label: "NVIDIA", brand: "#76b900" },
+type Logo = { src: string; label: string; brand?: string };
+
+const LOGOS: Logo[] = [
   { src: "/logos/umich.svg", label: "University of Michigan" },
   { src: "/logos/nsf.svg", label: "U.S. National Science Foundation" },
+  { src: "/logos/nvidia.svg", label: "NVIDIA", brand: "nvidia" },
 ];
 
-const PAPERS = [
-  {
-    key: "OSP",
-    title: "Object-Spatial Programming",
-    venue: "arXiv:2503.15812 · cs.PL",
-    href: "https://arxiv.org/abs/2503.15812",
-  },
-  {
-    key: "byLLM",
-    title: "MTP: A Meaning-Typed Language Abstraction",
-    venue: "OOPSLA 2025 · arXiv:2405.08965",
-    href: "https://arxiv.org/abs/2405.08965",
-  },
-];
+
 
 export default function ProofGrid() {
   return (
@@ -43,7 +28,7 @@ export default function ProofGrid() {
       <div className={styles.inner}>
         <header className={styles.head}>
           <h2 className={styles.headline}>
-            Backed by the names you already trust.
+           Supported by
           </h2>
         </header>
 
@@ -79,35 +64,7 @@ export default function ProofGrid() {
             <CaseStudyCarousel />
           </div>
 
-          {/* ── Bottom zone: research papers + "all the research" CTA, one row ── */}
-          <div className={styles.bottomRow}>
-            <a
-              href="https://jaseci.engin.umich.edu/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className={styles.researchLink}
-            >
-              Backed by research →
-            </a>
-            {PAPERS.map((p) => (
-              <a
-                key={p.href}
-                className={styles.paper}
-                href={p.href}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <span className={styles.paperKey}>{p.key}</span>
-                <span className={styles.paperMeta}>
-                  <span className={styles.paperTitle}>{p.title}</span>
-                  <span className={styles.paperVenue}>{p.venue}</span>
-                </span>
-                <span className={styles.paperArrow} aria-hidden="true">
-                  ↗
-                </span>
-              </a>
-            ))}
-          </div>
+
         </div>
       </div>
     </section>

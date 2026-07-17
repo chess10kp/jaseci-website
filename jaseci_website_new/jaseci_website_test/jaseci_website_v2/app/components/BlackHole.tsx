@@ -1,36 +1,171 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import * as THREE from "three";
 
 /* ───────────────────────────────────────────────
-   Real-time black hole — a warm (yellow → orange) accretion disc, swirling
-   particles, a starfield, and a gravitational-lensing composite pass. Ported
-   from the original three.js "black hole" build, stripped to just the pieces
-   that draw the effect (no loaders / GUI / stats / OrbitControls / compression),
-   recoloured warm, and tilted so the disc reads as an ellipse.
+   Raw WebGL2 black hole — no `three` dependency.
 
-   Pipeline each frame:
-     1. render the space scene (stars + disc + particles) → spaceRT
-     2. render the distortion field (a radial mask at the hole) → distortionRT
-     3. a full-screen pass samples spaceRT, pulls its UVs toward the hole by the
-        distortion intensity, and RGB-shifts them → the lensing look
+   Same visual as before: warm accretion disc, 6000 swirling particles, 1500
+   starfield stars, and a 3-pass gravitational-lensing composite with RGB-shift
+   chromatic aberration.  The exact GLSL shaders are reused (RawShaderMaterial →
+   bare WebGL2 `#version 300 es`).  Matrix math (perspective, lookAt, billboard,
+   projection/unproject) is hand-rolled inline (~150 lines of well-known
+   formulas).  Geometry buffers (disc annulus, particles, stars, quads) are
+   generated once at init to match the three.js CylinderGeometry / Points /
+   PlaneGeometry conventions.
 
-   The canvas fills the whole card but is a hover reveal (CSS fades it in on
-   :hover and back out on leave), so the render loop only runs while the card
-   is hovered AND on screen. Falls back to the original gif without WebGL2.
+   Falls back to /blackhole.gif when WebGL2 is unavailable, the user prefers
+   reduced motion, or any init step throws — so a broken port degrades
+   gracefully instead of crashing the page.
+
+   Hover-gating is identical: the render loop only runs while the card is
+   hovered AND on screen (IntersectionObserver + pointer events).
    ─────────────────────────────────────────────── */
 
-// Match the original build's non-managed colour pipeline: treat the hex colours
-// as raw sRGB and write the additive result straight to the canvas.
-THREE.ColorManagement.enabled = false;
+/* ====================================================================
+   MAT4 helpers (column-major Float32Array views, 16 elements each)
+   ==================================================================== */
 
-const INNER_COLOR = "#ffd25e"; // hot inner edge — yellow-gold
-const OUTER_COLOR = "#ff4d0a"; // cooler outer edge — orange
+type M4 = Float32Array;
 
-/* ── shaders (GLSL3, RawShaderMaterial) ─────────────────────────────────────── */
+function m4(): M4 {
+  return new Float32Array([
+    1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1,
+  ]);
+}
 
-const NOISE_VERT = /* glsl */ `
+function m4Multiply(out: M4, a: M4, b: M4): M4 {
+  for (let c = 0; c < 4; c++) {
+    const c0 = c * 4;
+    for (let r = 0; r < 4; r++) {
+      out[c0 + r] =
+        a[r] * b[c0] +
+        a[4 + r] * b[c0 + 1] +
+        a[8 + r] * b[c0 + 2] +
+        a[12 + r] * b[c0 + 3];
+    }
+  }
+  return out;
+}
+
+function m4Perspective(out: M4, fovy: number, aspect: number, near: number, far: number): M4 {
+  const f = 1.0 / Math.tan(fovy / 2);
+  const nf = 1.0 / (near - far);
+  out.fill(0);
+  out[0] = f / aspect;
+  out[5] = f;
+  out[10] = (far + near) * nf;
+  out[11] = -1;
+  out[14] = 2 * far * near * nf;
+  return out;
+}
+
+function m4Scale(out: M4, sx: number, sy: number, sz: number): M4 {
+  out.fill(0);
+  out[0] = sx; out[5] = sy; out[10] = sz; out[15] = 1;
+  return out;
+}
+
+/** Camera view matrix: eye at world origin looking toward target, with a roll
+    φ around the view direction.  Right-handed, camera looks down -Z. */
+function m4LookAt(out: M4, eyeX: number, eyeY: number, eyeZ: number,
+                  tgtX: number, tgtY: number, tgtZ: number,
+                  roll: number): M4 {
+  let fx = tgtX - eyeX, fy = tgtY - eyeY, fz = tgtZ - eyeZ;
+  const fl = Math.hypot(fx, fy, fz);
+  fx /= fl; fy /= fl; fz /= fl;
+
+  // right = cross(f, world-up)  (world-up = +Y)
+  let rx = fy * 0 - fz * 1;
+  let ry = fz * 0 - fx * 0;
+  let rz = fx * 1 - fy * 0;
+  const rl = Math.hypot(rx, ry, rz);
+  rx /= rl; ry /= rl; rz /= rl;
+
+  // true up = cross(right, forward)
+  const ux = ry * fz - rz * fy;
+  const uy = rz * fx - rx * fz;
+  const uz = rx * fy - ry * fx;
+
+  // roll around forward
+  const cr = Math.cos(roll), sr = Math.sin(roll);
+  const rrx = rx * cr + ux * sr;
+  const rry = ry * cr + uy * sr;
+  const rrz = rz * cr + uz * sr;
+  const urx = -rx * sr + ux * cr;
+  const ury = -ry * sr + uy * cr;
+  const urz = -rz * sr + uz * cr;
+
+  out.fill(0);
+  out[0] = rrx;  out[1] = urx;  out[2]  = -fx;  out[3] = 0;
+  out[4] = rry;  out[5] = ury;  out[6]  = -fy;  out[7] = 0;
+  out[8] = rrz;  out[9] = urz;  out[10] = -fz;  out[11] = 0;
+  out[12] = -(rrx * eyeX + rry * eyeY + rrz * eyeZ);
+  out[13] = -(urx * eyeX + ury * eyeY + urz * eyeZ);
+  out[14] = fx * eyeX + fy * eyeY + fz * eyeZ;
+  out[15] = 1;
+  return out;
+}
+
+/** Billboard rotation: local +Z maps to the direction toward the camera.
+    Columns: [xAxis, yAxis, zAxis, 0] (column-major). */
+function m4Billboard(out: M4, camX: number, camY: number, camZ: number): M4 {
+  const zx = camX, zy = camY, zz = camZ;
+  const zl = 1 / Math.hypot(zx, zy, zz);
+  const // cross(up, z) = cross((0,1,0), z)
+    xx = (1 * zz - 0 * zy) * zl,
+    xy = (0 * zx - 0 * zz) * zl,  // = 0
+    xz = (0 * zy - 1 * zx) * zl;
+  const xl = 1 / Math.hypot(xx, xy, xz);
+  const // cross(z, x)
+    yx = (zy * xl * xz - zz * xl * xy) * zl,  // simplify: cross(z, right)
+    yy = (zz * xl * xx - zx * xl * xz) * zl,
+    yz = (zx * xl * xy - zy * xl * xx) * zl;
+
+  // Normalised axes
+  const rnx = xx * xl, rny = xy * xl, rnz = xz * xl;
+  // up = cross(zNorm, right)
+  const unx = zy * rnz - zz * rny, uny = zz * rnx - zx * rnz, unz = zx * rny - zy * rnx;
+
+  out.fill(0);
+  out[0] = rnx; out[1] = unx; out[2] = zx * zl; out[3] = 0;
+  out[4] = rny; out[5] = uny; out[6] = zy * zl; out[7] = 0;
+  out[8] = rnz; out[9] = unz; out[10] = zz * zl; out[11] = 0;
+  out[15] = 1;
+  return out;
+}
+
+/** Project a world-space point through view * proj → NDC → screen UV [0,1].
+    Returns [screenU, screenV]. */
+function projectPoint(
+  px: number, py: number, pz: number,
+  view: M4, proj: M4,
+): [number, number] {
+  const clip = m4();
+  const eyeP = m4();
+  // eyePos = view * (px,py,pz,1)
+  const mx = view, px4 = px, py4 = py, pz4 = pz;
+  eyeP[0] = mx[0]*px4 + mx[4]*py4 + mx[8]*pz4  + mx[12];
+  eyeP[1] = mx[1]*px4 + mx[5]*py4 + mx[9]*pz4  + mx[13];
+  eyeP[2] = mx[2]*px4 + mx[6]*py4 + mx[10]*pz4 + mx[14];
+  eyeP[3] = mx[3]*px4 + mx[7]*py4 + mx[11]*pz4 + mx[15];
+  // clip = proj * eyeP
+  const m = proj, e = eyeP;
+  clip[0] = m[0]*e[0] + m[4]*e[1] + m[8]*e[2]  + m[12]*e[3];
+  clip[1] = m[1]*e[0] + m[5]*e[1] + m[9]*e[2]  + m[13]*e[3];
+  clip[2] = m[2]*e[0] + m[6]*e[1] + m[10]*e[2] + m[14]*e[3];
+  clip[3] = m[3]*e[0] + m[7]*e[1] + m[11]*e[2] + m[15]*e[3];
+  const ndcX = clip[0] / clip[3];
+  const ndcY = clip[1] / clip[3];
+  return [ndcX * 0.5 + 0.5, ndcY * 0.5 + 0.5];
+}
+
+/* ====================================================================
+   GLSL SHADERS (exact copies of the three.js RawShaderMaterial sources,
+   with `#version 300 es` prepended)
+   ==================================================================== */
+
+const NOISE_VERT = /* glsl */ `#version 300 es
 precision highp float;
 in vec3 position;
 in vec2 uv;
@@ -40,8 +175,7 @@ void main() {
   vUv = uv;
 }`;
 
-// Classic Perlin 3D (periodic) — baked once into a tiling texture for the disc.
-const NOISE_FRAG = /* glsl */ `
+const NOISE_FRAG = /* glsl */ `#version 300 es
 precision highp float;
 precision highp int;
 in vec2 vUv;
@@ -116,7 +250,7 @@ void main() {
   pc_FragColor = vec4(noiseR, noiseG, noiseB, 1.0);
 }`;
 
-const DISC_VERT = /* glsl */ `
+const DISC_VERT = /* glsl */ `#version 300 es
 precision highp float;
 uniform mat4 projectionMatrix;
 uniform mat4 modelViewMatrix;
@@ -128,7 +262,7 @@ void main() {
   vUv = uv;
 }`;
 
-const DISC_FRAG = /* glsl */ `
+const DISC_FRAG = /* glsl */ `#version 300 es
 precision highp float;
 precision highp int;
 uniform float uTime;
@@ -162,7 +296,7 @@ void main() {
   pc_FragColor = color;
 }`;
 
-const PARTICLES_VERT = /* glsl */ `
+const PARTICLES_VERT = /* glsl */ `#version 300 es
 precision highp float;
 #define PI 3.1415926538
 uniform mat4 projectionMatrix;
@@ -190,7 +324,7 @@ void main() {
   vColor = mix(uInnerColor, uOuterColor, outerProgress);
 }`;
 
-const PARTICLES_FRAG = /* glsl */ `
+const PARTICLES_FRAG = /* glsl */ `#version 300 es
 precision highp float;
 precision highp int;
 layout(location = 0) out vec4 pc_FragColor;
@@ -201,7 +335,7 @@ void main() {
   pc_FragColor = vec4(vColor, 0.5);
 }`;
 
-const DISTORTION_VERT = /* glsl */ `
+const DISTORTION_VERT = /* glsl */ `#version 300 es
 precision highp float;
 uniform mat4 projectionMatrix;
 uniform mat4 modelViewMatrix;
@@ -213,7 +347,7 @@ void main() {
   vUv = uv;
 }`;
 
-const DISTORTION_FRAG = /* glsl */ `
+const DISTORTION_FRAG = /* glsl */ `#version 300 es
 precision highp float;
 precision highp int;
 in vec2 vUv;
@@ -229,7 +363,7 @@ void main() {
   pc_FragColor = vec4(radialStrength, 1.0, 1.0, 1.0);
 }`;
 
-const FINAL_VERT = /* glsl */ `
+const FINAL_VERT = /* glsl */ `#version 300 es
 precision highp float;
 in vec3 position;
 in vec2 uv;
@@ -239,7 +373,7 @@ void main() {
   gl_Position = vec4(position, 1.0);
 }`;
 
-const FINAL_FRAG = /* glsl */ `
+const FINAL_FRAG = /* glsl */ `#version 300 es
 precision highp float;
 precision highp int;
 #define PI 3.1415926538
@@ -268,6 +402,232 @@ void main() {
   pc_FragColor = vec4(outColor, 1.0);
 }`;
 
+/* ── simple star shader (three's built-in PointsMaterial, hand-ported) ──────── */
+const STAR_VERT = /* glsl */ `#version 300 es
+precision highp float;
+uniform mat4 projectionMatrix;
+uniform mat4 modelViewMatrix;
+in vec3 position;
+void main() {
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  gl_PointSize = 2.0;
+}`;
+
+const STAR_FRAG = /* glsl */ `#version 300 es
+precision highp float;
+precision highp int;
+uniform vec3 uColor;
+uniform float uOpacity;
+layout(location = 0) out vec4 pc_FragColor;
+void main() {
+  float dist = length(gl_PointCoord - vec2(0.5));
+  if (dist > 0.5) discard;
+  pc_FragColor = vec4(uColor, uOpacity * (1.0 - dist * 2.0));
+}`;
+
+/* ====================================================================
+   WEBGL HELPERS
+   ==================================================================== */
+
+function compileShader(gl: WebGL2RenderingContext, type: number, source: string): WebGLShader {
+  const s = gl.createShader(type)!;
+  gl.shaderSource(s, source);
+  gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+    const log = gl.getShaderInfoLog(s);
+    gl.deleteShader(s);
+    throw new Error("Shader compile error: " + log);
+  }
+  return s;
+}
+
+function createProgram(gl: WebGL2RenderingContext, vsSource: string, fsSource: string): WebGLProgram {
+  const vs = compileShader(gl, gl.VERTEX_SHADER, vsSource);
+  const fs = compileShader(gl, gl.FRAGMENT_SHADER, fsSource);
+  const p = gl.createProgram()!;
+  gl.attachShader(p, vs);
+  gl.attachShader(p, fs);
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+    const log = gl.getProgramInfoLog(p);
+    gl.deleteProgram(p);
+    throw new Error("Program link error: " + log);
+  }
+  gl.deleteShader(vs);
+  gl.deleteShader(fs);
+  return p;
+}
+
+/* ====================================================================
+   GEOMETRY GENERATORS (match three.js CylinderGeometry / PlaneGeometry)
+   ==================================================================== */
+
+interface Geo {
+  positions: Float32Array;
+  uvs: Float32Array;
+  indices: Uint16Array;
+}
+
+function generateFullscreenQuad(): Geo {
+  const pos = new Float32Array([
+    -1, -1, 0,  1, -1, 0,  1, 1, 0,  -1, 1, 0,
+  ]);
+  const uv = new Float32Array([0, 0, 1, 0, 1, 1, 0, 1]);
+  const idx = new Uint16Array([0, 1, 2, 0, 2, 3]);
+  return { positions: pos, uvs: uv, indices: idx };
+}
+
+/** Disc annulus matching three CylinderGeometry(5,1,0,64,10,true).
+    rings go from radius 5 (outer, uv.y=1) to radius 1 (inner, uv.y=0). */
+function generateDisc(radialSegments: number, heightSegments: number): Geo {
+  const rowLen = radialSegments + 1;
+  const positions: number[] = [];
+  const uvs: number[] = [];
+  const indices: number[] = [];
+
+  for (let iy = 0; iy <= heightSegments; iy++) {
+    const v = iy / heightSegments;
+    const radius = v * (1 - 5) + 5; // 5 → 1  (match three: radius = v*(rb-rt)+rt)
+    for (let ix = 0; ix <= radialSegments; ix++) {
+      const u = ix / radialSegments;
+      const theta = u * Math.PI * 2;
+      positions.push(radius * Math.sin(theta), 0, radius * Math.cos(theta));
+      uvs.push(u, 1 - v); // three CylinderGeometry uv: (u, 1-v)
+    }
+  }
+
+  for (let iy = 0; iy < heightSegments; iy++) {
+    for (let ix = 0; ix < radialSegments; ix++) {
+      const a = iy * rowLen + ix;
+      const b = (iy + 1) * rowLen + ix;
+      const c = (iy + 1) * rowLen + ix + 1;
+      const d = iy * rowLen + ix + 1;
+      indices.push(a, b, d, b, c, d); // match three side-index winding
+    }
+  }
+
+  return {
+    positions: new Float32Array(positions),
+    uvs: new Float32Array(uvs),
+    indices: new Uint16Array(indices),
+  };
+}
+
+function generateParticles(count: number): {
+  positions: Float32Array; sizes: Float32Array; randoms: Float32Array;
+} {
+  const p = new Float32Array(count);
+  const s = new Float32Array(count);
+  const r = new Float32Array(count);
+  for (let i = 0; i < count; i++) {
+    p[i] = Math.random();
+    s[i] = Math.random();
+    r[i] = Math.random();
+  }
+  return { positions: p, sizes: s, randoms: r };
+}
+
+function generateStars(count: number, radius: number): Float32Array {
+  const pos = new Float32Array(count * 3);
+  for (let i = 0; i < count; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const p = Math.acos(2 * Math.random() - 1);
+    pos[i * 3 + 0] = Math.cos(a) * Math.sin(p) * radius;
+    pos[i * 3 + 1] = Math.sin(a) * Math.sin(p) * radius;
+    pos[i * 3 + 2] = Math.cos(p) * radius;
+  }
+  return pos;
+}
+
+function generatePlane(): Geo {
+  const pos = new Float32Array([
+    -0.5, -0.5, 0,  0.5, -0.5, 0,  0.5, 0.5, 0,  -0.5, 0.5, 0,
+  ]);
+  const uv = new Float32Array([0, 0, 1, 0, 1, 1, 0, 1]);
+  const idx = new Uint16Array([0, 1, 2, 0, 2, 3]);
+  return { positions: pos, uvs: uv, indices: idx };
+}
+
+/* ====================================================================
+   VAO SETUP
+   ==================================================================== */
+
+function setupQuadVAO(gl: WebGL2RenderingContext, prog: WebGLProgram, geo: Geo): WebGLVertexArrayObject {
+  const vao = gl.createVertexArray()!;
+  gl.bindVertexArray(vao);
+
+  const posBuf = gl.createBuffer()!;
+  gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
+  gl.bufferData(gl.ARRAY_BUFFER, geo.positions, gl.STATIC_DRAW);
+  const posLoc = gl.getAttribLocation(prog, "position");
+  gl.enableVertexAttribArray(posLoc);
+  gl.vertexAttribPointer(posLoc, 3, gl.FLOAT, false, 0, 0);
+
+  const uvBuf = gl.createBuffer()!;
+  gl.bindBuffer(gl.ARRAY_BUFFER, uvBuf);
+  gl.bufferData(gl.ARRAY_BUFFER, geo.uvs, gl.STATIC_DRAW);
+  const uvLoc = gl.getAttribLocation(prog, "uv");
+  if (uvLoc >= 0) {
+    gl.enableVertexAttribArray(uvLoc);
+    gl.vertexAttribPointer(uvLoc, 2, gl.FLOAT, false, 0, 0);
+  }
+
+  const ibo = gl.createBuffer()!;
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, geo.indices, gl.STATIC_DRAW);
+
+  gl.bindVertexArray(null);
+  return vao;
+}
+
+/* ====================================================================
+   RENDER TARGET
+   ==================================================================== */
+
+interface RT {
+  fbo: WebGLFramebuffer;
+  tex: WebGLTexture;
+  w: number;
+  h: number;
+}
+
+function createRT(gl: WebGL2RenderingContext, width: number, height: number,
+                  wrap: boolean): RT {
+  const tex = gl.createTexture()!;
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap ? gl.REPEAT : gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrap ? gl.REPEAT : gl.CLAMP_TO_EDGE);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+
+  const fbo = gl.createFramebuffer()!;
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  return { fbo, tex, w: width, h: height };
+}
+
+function resizeRT(gl: WebGL2RenderingContext, rt: RT, width: number, height: number) {
+  if (rt.w === width && rt.h === height) return;
+  rt.w = width;
+  rt.h = height;
+  gl.bindTexture(gl.TEXTURE_2D, rt.tex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+}
+
+/* ====================================================================
+   COLORS (sRGB → linear sRGB for GPU; match the original #ffd25e / #ff4d0a)
+   ==================================================================== */
+
+const INNER_R = 0xff / 255, INNER_G = 0xd2 / 255, INNER_B = 0x5e / 255;
+const OUTER_R = 0xff / 255, OUTER_G = 0x4d / 255, OUTER_B = 0x0a / 255;
+const STAR_COLOR = [0xff / 255, 0xe6 / 255, 0xc0 / 255] as const;
+
+/* ====================================================================
+   COMPONENT
+   ==================================================================== */
+
 type Props = { className?: string };
 
 export default function BlackHole({ className }: Props) {
@@ -278,317 +638,325 @@ export default function BlackHole({ className }: Props) {
     const root = rootRef.current;
     if (!root) return;
 
-    // reduced-motion users just get the (already-static-ish) fallback gif
-    if (
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      // one-time feature detection → show the fallback gif instead
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setFailed(true);
+    if (typeof window !== "undefined" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setFailed(true); // eslint-disable-line react-hooks/set-state-in-effect
       return;
     }
 
-    let renderer: THREE.WebGLRenderer;
+    // ── EVERYTHING after this is wrapped so any failure → clean gif fallback ─
     try {
-      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
-      if (!renderer.capabilities.isWebGL2) throw new Error("WebGL2 required");
+      // ── context ───────────────────────────────────────────────────────────
+      const canvas = document.createElement("canvas");
+      const ctx = canvas.getContext("webgl2", { antialias: true, alpha: false });
+      if (!ctx) throw new Error("WebGL2 not available");
+      const gl: WebGL2RenderingContext = ctx;
+      root.appendChild(canvas);
+
+      // ── compile all programs ──────────────────────────────────────────────
+      const noiseProg       = createProgram(gl, NOISE_VERT, NOISE_FRAG);
+      const discProg        = createProgram(gl, DISC_VERT, DISC_FRAG);
+      const particleProg    = createProgram(gl, PARTICLES_VERT, PARTICLES_FRAG);
+      const starProg        = createProgram(gl, STAR_VERT, STAR_FRAG);
+      const distortionProg  = createProgram(gl, DISTORTION_VERT, DISTORTION_FRAG);
+      const finalProg       = createProgram(gl, FINAL_VERT, FINAL_FRAG);
+
+      // ── geometry + VAOs ───────────────────────────────────────────────────
+      const quadGeo  = generateFullscreenQuad();
+      const noiseVAO = setupQuadVAO(gl, noiseProg, quadGeo);
+      const finalVAO = setupQuadVAO(gl, finalProg, quadGeo);
+
+      const discGeo  = generateDisc(64, 10);
+      const discVAO = gl.createVertexArray()!;
+      gl.bindVertexArray(discVAO);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ARRAY_BUFFER, discGeo.positions, gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(gl.getAttribLocation(discProg, "position"));
+      gl.vertexAttribPointer(gl.getAttribLocation(discProg, "position"), 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ARRAY_BUFFER, discGeo.uvs, gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(gl.getAttribLocation(discProg, "uv"));
+      gl.vertexAttribPointer(gl.getAttribLocation(discProg, "uv"), 2, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, discGeo.indices, gl.STATIC_DRAW);
+
+      const part = generateParticles(6000);
+      const partVAO = gl.createVertexArray()!;
+      gl.bindVertexArray(partVAO);
+      const locP = gl.getAttribLocation(particleProg, "position");
+      const locAS = gl.getAttribLocation(particleProg, "aSize");
+      const locAR = gl.getAttribLocation(particleProg, "aRandom");
+      for (const [loc, arr, comp] of [
+        [locP, part.positions, 1],
+        [locAS, part.sizes, 1],
+        [locAR, part.randoms, 1],
+      ] as [number, Float32Array, number][]) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+        gl.bufferData(gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW);
+        gl.enableVertexAttribArray(loc);
+        gl.vertexAttribPointer(loc, comp, gl.FLOAT, false, 0, 0);
+      }
+
+      const starPos = generateStars(1500, 60);
+      const starVAO = gl.createVertexArray()!;
+      gl.bindVertexArray(starVAO);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ARRAY_BUFFER, starPos, gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(gl.getAttribLocation(starProg, "position"));
+      gl.vertexAttribPointer(gl.getAttribLocation(starProg, "position"), 3, gl.FLOAT, false, 0, 0);
+
+      const planeGeo   = generatePlane();
+      const distoVAO   = setupQuadVAO(gl, distortionProg, planeGeo);
+
+      // ── noise bake (render once into 256×256 texture) ──────────────────────
+      const noiseRT = createRT(gl, 256, 256, true);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, noiseRT.fbo);
+      gl.viewport(0, 0, 256, 256);
+      gl.clearColor(0, 0, 0, 1);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.useProgram(noiseProg);
+      gl.bindVertexArray(noiseVAO);
+      gl.disable(gl.BLEND);
+      gl.disable(gl.DEPTH_TEST);
+      gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0);
+
+      // ── render targets (sized at first resize) ────────────────────────────
+      let spaceRT = createRT(gl, 2, 2, false);
+      let distortionRT = createRT(gl, 2, 2, false);
+
+      // ── matrices (reusable, recomputed on resize) ─────────────────────────
+      const proj  = m4();
+      const view  = m4();
+      const discModelView = m4();
+      const partModelView = m4();
+      const starModelView = m4();
+      const distoProj = m4();
+      const distoModel = m4();
+      const distoModelView = m4();
+
+      function resized() {
+        const pr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.max(1, root!.clientWidth);
+        const h = Math.max(1, root!.clientHeight);
+        const dw = Math.floor(w * pr);
+        const dh = Math.floor(h * pr);
+        canvas.width = dw;
+        canvas.height = dh;
+        canvas.style.width = w + "px";
+        canvas.style.height = h + "px";
+
+        // camera: fov 45, position (0, 3.2, 9), looking at origin, zoom 2, roll +0.45
+        const aspect = w / h;
+        m4Perspective(proj, Math.PI * 0.25, aspect, 0.1, 1000);
+        proj[0] *= 2; proj[5] *= 2; // zoom=2
+        m4LookAt(view, 0, 3.2, 9, 0, 0, 0, 0.45);
+
+        // modelView for objects at origin (identity model)
+        m4Multiply(discModelView, view, m4());
+        m4Multiply(partModelView, view, m4());
+        m4Multiply(starModelView, view, m4());
+
+        // distortion: billboard at origin, scaled 10×, projected through
+        // the perspective camera
+        m4Billboard(distoModel, 0, 3.2, 9);
+        const distoScale = m4(); m4Scale(distoScale, 10, 10, 10);
+        m4Multiply(distoModel, distoModel, distoScale); // model = R * S
+        m4Multiply(distoModelView, view, distoModel);
+
+        // use the same perspective projection for distortion (it's in the same world)
+        // distoProj = copy of proj
+        distoProj.set(proj);
+
+        // particle uniform uViewHeight = drawing buffer height
+        {
+          gl.useProgram(particleProg);
+          gl.uniform1f(gl.getUniformLocation(particleProg, "uViewHeight"), dh);
+        }
+
+        resizeRT(gl, spaceRT, dw, dh);
+        resizeRT(gl, distortionRT, Math.max(1, dw >> 1), Math.max(1, dh >> 1));
+      }
+      resized();
+
+      const ro = new ResizeObserver(resized);
+      ro.observe(root);
+
+      // ── uniform locations ─────────────────────────────────────────────────
+      const discLU = {
+        projectionMatrix: gl.getUniformLocation(discProg, "projectionMatrix")!,
+        modelViewMatrix: gl.getUniformLocation(discProg, "modelViewMatrix")!,
+        uTime:           gl.getUniformLocation(discProg, "uTime")!,
+        uNoiseTexture:   gl.getUniformLocation(discProg, "uNoiseTexture")!,
+        uInnerColor:     gl.getUniformLocation(discProg, "uInnerColor")!,
+        uOuterColor:     gl.getUniformLocation(discProg, "uOuterColor")!,
+      };
+      const partLU = {
+        projectionMatrix: gl.getUniformLocation(particleProg, "projectionMatrix")!,
+        modelViewMatrix: gl.getUniformLocation(particleProg, "modelViewMatrix")!,
+        uTime:           gl.getUniformLocation(particleProg, "uTime")!,
+        uInnerColor:     gl.getUniformLocation(particleProg, "uInnerColor")!,
+        uOuterColor:     gl.getUniformLocation(particleProg, "uOuterColor")!,
+        uSize:           gl.getUniformLocation(particleProg, "uSize")!,
+      };
+      const starLU = {
+        projectionMatrix: gl.getUniformLocation(starProg, "projectionMatrix")!,
+        modelViewMatrix: gl.getUniformLocation(starProg, "modelViewMatrix")!,
+        uColor:          gl.getUniformLocation(starProg, "uColor")!,
+        uOpacity:        gl.getUniformLocation(starProg, "uOpacity")!,
+      };
+      const distoLU = {
+        projectionMatrix: gl.getUniformLocation(distortionProg, "projectionMatrix")!,
+        modelViewMatrix: gl.getUniformLocation(distortionProg, "modelViewMatrix")!,
+      };
+      const finalLU = {
+        uSpaceTexture:       gl.getUniformLocation(finalProg, "uSpaceTexture")!,
+        uDistortionTexture:  gl.getUniformLocation(finalProg, "uDistortionTexture")!,
+        uBlackHolePosition:  gl.getUniformLocation(finalProg, "uBlackHolePosition")!,
+        uRGBShiftRadius:     gl.getUniformLocation(finalProg, "uRGBShiftRadius")!,
+      };
+
+      // ── render one frame ──────────────────────────────────────────────────
+      function frame(ts: number, start: number) {
+        const t = (ts - start) / 1000;
+        const rotT = t * 0.1;
+
+        // project black hole centre for the final lensing pass
+        const [bhU, bhV] = projectPoint(0, 0, 0, view, proj);
+
+        // --- pass 1: space scene → spaceRT --------------------------------
+        gl.bindFramebuffer(gl.FRAMEBUFFER, spaceRT.fbo);
+        gl.viewport(0, 0, spaceRT.w, spaceRT.h);
+        gl.clearColor(0, 0, 0, 1);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+        gl.disable(gl.DEPTH_TEST);
+
+        // stars
+        gl.useProgram(starProg);
+        gl.uniformMatrix4fv(starLU.projectionMatrix, false, proj);
+        gl.uniformMatrix4fv(starLU.modelViewMatrix, false, starModelView);
+        gl.uniform3f(starLU.uColor, ...STAR_COLOR);
+        gl.uniform1f(starLU.uOpacity, 0.9);
+        gl.bindVertexArray(starVAO);
+        gl.drawArrays(gl.POINTS, 0, 1500);
+
+        // disc
+        gl.useProgram(discProg);
+        gl.uniformMatrix4fv(discLU.projectionMatrix, false, proj);
+        gl.uniformMatrix4fv(discLU.modelViewMatrix, false, discModelView);
+        gl.uniform1f(discLU.uTime, rotT);
+        gl.uniform1i(discLU.uNoiseTexture, 0);
+        gl.uniform3f(discLU.uInnerColor, INNER_R, INNER_G, INNER_B);
+        gl.uniform3f(discLU.uOuterColor, OUTER_R, OUTER_G, OUTER_B);
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, noiseRT.tex);
+        gl.bindVertexArray(discVAO);
+        gl.drawElements(gl.TRIANGLES, discGeo.indices.length, gl.UNSIGNED_SHORT, 0);
+
+        // particles
+        gl.useProgram(particleProg);
+        gl.uniformMatrix4fv(partLU.projectionMatrix, false, proj);
+        gl.uniformMatrix4fv(partLU.modelViewMatrix, false, partModelView);
+        gl.uniform1f(partLU.uTime, rotT + 9999.0);
+        gl.uniform3f(partLU.uInnerColor, INNER_R, INNER_G, INNER_B);
+        gl.uniform3f(partLU.uOuterColor, OUTER_R, OUTER_G, OUTER_B);
+        gl.uniform1f(partLU.uSize, 0.09);
+        gl.bindVertexArray(partVAO);
+        gl.drawArrays(gl.POINTS, 0, 6000);
+
+        // --- pass 2: distortion field → distortionRT -----------------------
+        gl.bindFramebuffer(gl.FRAMEBUFFER, distortionRT.fbo);
+        gl.viewport(0, 0, distortionRT.w, distortionRT.h);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.disable(gl.BLEND);
+        gl.useProgram(distortionProg);
+        gl.uniformMatrix4fv(distoLU.projectionMatrix, false, distoProj);
+        gl.uniformMatrix4fv(distoLU.modelViewMatrix, false, distoModelView);
+        gl.bindVertexArray(distoVAO);
+        gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0);
+
+        // --- pass 3: lensing composite → screen ----------------------------
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.viewport(0, 0, canvas.width, canvas.height);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.useProgram(finalProg);
+        gl.uniform1i(finalLU.uSpaceTexture, 0);
+        gl.uniform1i(finalLU.uDistortionTexture, 1);
+        gl.uniform2f(finalLU.uBlackHolePosition, bhU, bhV);
+        gl.uniform1f(finalLU.uRGBShiftRadius, 0.006);
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, spaceRT.tex);
+        gl.activeTexture(gl.TEXTURE1);
+        gl.bindTexture(gl.TEXTURE_2D, distortionRT.tex);
+        gl.bindVertexArray(finalVAO);
+        gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0);
+      }
+
+      // ── hover / visibility gate (identical to the old three.js version) ───
+      const card = root.closest("a") ?? root;
+      let hovered = false;
+      let visible = false;
+      let raf = 0;
+      let start = 0;
+
+      const io = new IntersectionObserver(
+        (entries) => { visible = !!entries[0]?.isIntersecting; sync(); },
+        { threshold: 0 },
+      );
+      io.observe(root);
+
+      const sync = () => {
+        const shouldRun = hovered && visible;
+        if (shouldRun && !raf) {
+          raf = requestAnimationFrame((ts) => {
+            if (!start) start = ts;
+            frame(ts, start);
+          });
+        } else if (!shouldRun && raf) {
+          cancelAnimationFrame(raf);
+          raf = 0;
+        }
+      };
+
+      const onEnter = () => { hovered = true; sync(); };
+      const onLeave = () => { hovered = false; sync(); };
+      card.addEventListener("pointerenter", onEnter);
+      card.addEventListener("pointerleave", onLeave);
+      hovered = card.matches(":hover");
+      // if reduced-motion changed at runtime, treat as failure
+      const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+      const onMq = (e: { matches: boolean }) => { if (e.matches) setFailed(true); };
+      mq.addEventListener("change", onMq);
+      sync();
+
+      // ── cleanup ──────────────────────────────────────────────────────────
+      return () => {
+        card.removeEventListener("pointerenter", onEnter);
+        card.removeEventListener("pointerleave", onLeave);
+        ro.disconnect();
+        io.disconnect();
+        mq.removeEventListener("change", onMq);
+        if (raf) cancelAnimationFrame(raf);
+        gl.deleteProgram(noiseProg);
+        gl.deleteProgram(discProg);
+        gl.deleteProgram(particleProg);
+        gl.deleteProgram(starProg);
+        gl.deleteProgram(distortionProg);
+        gl.deleteProgram(finalProg);
+        gl.deleteFramebuffer(noiseRT.fbo);
+        gl.deleteTexture(noiseRT.tex);
+        gl.deleteFramebuffer(spaceRT.fbo);
+        gl.deleteTexture(spaceRT.tex);
+        gl.deleteFramebuffer(distortionRT.fbo);
+        gl.deleteTexture(distortionRT.tex);
+        if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
+      };
     } catch {
+      // any init failure → fall back to the gif
       setFailed(true);
       return;
     }
-
-    const inner = new THREE.Color(INNER_COLOR);
-    const outer = new THREE.Color(OUTER_COLOR);
-
-    const pr = Math.min(window.devicePixelRatio || 1, 2);
-    renderer.setPixelRatio(pr);
-    renderer.setClearColor(0x000000, 1);
-    const canvas = renderer.domElement;
-    canvas.style.width = "100%";
-    canvas.style.height = "100%";
-    canvas.style.display = "block";
-    root.appendChild(canvas);
-
-    // ── camera: close-in with a slight downward tilt, so the disc reads as a
-    // big ellipse — plus a 2× telephoto zoom straight into the event horizon ──
-    const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 1000);
-    camera.position.set(0, 3.2, 9.0); // ~20° above the disc plane, pulled close
-    camera.zoom = 2; // magnify the centre 2× (updateProjectionMatrix runs in resize)
-    camera.lookAt(0, 0, 0);
-    camera.rotateZ(-0.45); // roll the view ~26° so the disc cuts diagonally across the card
-
-    // ── scenes: the "space" pass and the "distortion" pass ──────────────────
-    const spaceScene = new THREE.Scene();
-    const distortionScene = new THREE.Scene();
-
-    // ── noise texture (baked once, tiling) for the accretion disc ───────────
-    const noiseMat = new THREE.RawShaderMaterial({
-      glslVersion: THREE.GLSL3,
-      vertexShader: NOISE_VERT,
-      fragmentShader: NOISE_FRAG,
-    });
-    const noiseRT = new THREE.WebGLRenderTarget(256, 256, {
-      wrapS: THREE.RepeatWrapping,
-      wrapT: THREE.RepeatWrapping,
-      minFilter: THREE.LinearFilter,
-      magFilter: THREE.LinearFilter,
-      generateMipmaps: false,
-    });
-    {
-      const noiseScene = new THREE.Scene();
-      const noiseCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 10);
-      const noisePlane = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), noiseMat);
-      noisePlane.frustumCulled = false;
-      noiseScene.add(noisePlane);
-      renderer.setRenderTarget(noiseRT);
-      renderer.render(noiseScene, noiseCam);
-      renderer.setRenderTarget(null);
-      noisePlane.geometry.dispose();
-    }
-
-    // ── starfield ───────────────────────────────────────────────────────────
-    const STAR_COUNT = 1500;
-    const starPos = new Float32Array(STAR_COUNT * 3);
-    for (let i = 0; i < STAR_COUNT; i++) {
-      const a = Math.random() * Math.PI * 2;
-      const p = Math.acos(2 * Math.random() - 1);
-      const r = 60;
-      starPos[i * 3 + 0] = Math.cos(a) * Math.sin(p) * r;
-      starPos[i * 3 + 1] = Math.sin(a) * Math.sin(p) * r;
-      starPos[i * 3 + 2] = Math.cos(p) * r;
-    }
-    const starGeo = new THREE.BufferGeometry();
-    starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
-    const starMat = new THREE.PointsMaterial({
-      size: 1.6,
-      sizeAttenuation: false,
-      color: new THREE.Color("#ffe6c0"),
-      transparent: true,
-      opacity: 0.9,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-    });
-    const stars = new THREE.Points(starGeo, starMat);
-    spaceScene.add(stars);
-
-    // ── accretion disc (a flat cylinder ring in the XZ plane) ───────────────
-    const discGeo = new THREE.CylinderGeometry(5, 1, 0, 64, 10, true);
-    const discMat = new THREE.RawShaderMaterial({
-      glslVersion: THREE.GLSL3,
-      side: THREE.DoubleSide,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-      depthTest: false,
-      transparent: true,
-      uniforms: {
-        uTime: { value: 0 },
-        uNoiseTexture: { value: noiseRT.texture },
-        uInnerColor: { value: inner },
-        uOuterColor: { value: outer },
-      },
-      vertexShader: DISC_VERT,
-      fragmentShader: DISC_FRAG,
-    });
-    const disc = new THREE.Mesh(discGeo, discMat);
-    spaceScene.add(disc);
-
-    // ── swirling particles ──────────────────────────────────────────────────
-    const P_COUNT = 6000;
-    const pPos = new Float32Array(P_COUNT);
-    const pSize = new Float32Array(P_COUNT);
-    const pRand = new Float32Array(P_COUNT);
-    for (let i = 0; i < P_COUNT; i++) {
-      pPos[i] = Math.random();
-      pSize[i] = Math.random();
-      pRand[i] = Math.random();
-    }
-    const pGeo = new THREE.BufferGeometry();
-    pGeo.setAttribute("position", new THREE.BufferAttribute(pPos, 1));
-    pGeo.setAttribute("aSize", new THREE.BufferAttribute(pSize, 1));
-    pGeo.setAttribute("aRandom", new THREE.BufferAttribute(pRand, 1));
-    // position is a 1-component spiral parameter (real positions are computed in
-    // the vertex shader), so three's auto bounding-sphere would be NaN — set one
-    // explicitly to keep the console quiet (culling is disabled anyway)
-    pGeo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0, 0), 10);
-    const pMat = new THREE.RawShaderMaterial({
-      glslVersion: THREE.GLSL3,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-      depthTest: false,
-      transparent: true,
-      uniforms: {
-        uTime: { value: 0 },
-        uInnerColor: { value: inner },
-        uOuterColor: { value: outer },
-        uViewHeight: { value: 512 },
-        uSize: { value: 0.09 },
-      },
-      vertexShader: PARTICLES_VERT,
-      fragmentShader: PARTICLES_FRAG,
-    });
-    const particles = new THREE.Points(pGeo, pMat);
-    particles.frustumCulled = false; // position attr is a single float
-    spaceScene.add(particles);
-
-    // ── distortion field (a radial mask centred on the hole, facing camera) ─
-    const distortionMat = new THREE.RawShaderMaterial({
-      glslVersion: THREE.GLSL3,
-      side: THREE.DoubleSide,
-      depthTest: false,
-      depthWrite: false,
-      vertexShader: DISTORTION_VERT,
-      fragmentShader: DISTORTION_FRAG,
-    });
-    const distortionMesh = new THREE.Mesh(
-      new THREE.PlaneGeometry(1, 1),
-      distortionMat
-    );
-    distortionMesh.scale.set(10, 10, 10);
-    distortionScene.add(distortionMesh);
-
-    // ── final composite (full-screen lensing + RGB shift) ───────────────────
-    const finalMat = new THREE.RawShaderMaterial({
-      glslVersion: THREE.GLSL3,
-      depthTest: false,
-      depthWrite: false,
-      uniforms: {
-        uSpaceTexture: { value: null as THREE.Texture | null },
-        uDistortionTexture: { value: null as THREE.Texture | null },
-        uBlackHolePosition: { value: new THREE.Vector2(0.5, 0.5) },
-        uRGBShiftRadius: { value: 0.006 },
-      },
-      vertexShader: FINAL_VERT,
-      fragmentShader: FINAL_FRAG,
-    });
-    const finalScene = new THREE.Scene();
-    const finalCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 10);
-    const finalPlane = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), finalMat);
-    finalPlane.frustumCulled = false;
-    finalScene.add(finalPlane);
-
-    // ── render targets, sized to the drawing buffer ─────────────────────────
-    const spaceRT = new THREE.WebGLRenderTarget(2, 2, {
-      minFilter: THREE.LinearFilter,
-      magFilter: THREE.LinearFilter,
-      generateMipmaps: false,
-    });
-    const distortionRT = new THREE.WebGLRenderTarget(2, 2, {
-      minFilter: THREE.LinearFilter,
-      magFilter: THREE.LinearFilter,
-      generateMipmaps: false,
-    });
-    finalMat.uniforms.uSpaceTexture.value = spaceRT.texture;
-    finalMat.uniforms.uDistortionTexture.value = distortionRT.texture;
-
-    const resize = () => {
-      const w = Math.max(1, root.clientWidth);
-      const h = Math.max(1, root.clientHeight);
-      renderer.setSize(w, h, false);
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-      const bw = Math.max(1, Math.floor(w * pr));
-      const bh = Math.max(1, Math.floor(h * pr));
-      spaceRT.setSize(bw, bh);
-      distortionRT.setSize(Math.max(1, bw >> 1), Math.max(1, bh >> 1));
-      pMat.uniforms.uViewHeight.value = bh;
-    };
-    resize();
-
-    const ro = new ResizeObserver(resize);
-    ro.observe(root);
-
-    // ── run only while hovered (the canvas is a hover reveal) and on screen ─
-    const card = root.closest("a") ?? root;
-    let hovered = false;
-    let visible = false;
-    let raf = 0;
-    let start = 0;
-
-    const io = new IntersectionObserver(
-      (entries) => {
-        visible = entries[0]?.isIntersecting ?? true;
-        sync();
-      },
-      { threshold: 0 }
-    );
-    io.observe(root);
-
-    const frame = (ts: number) => {
-      if (!start) start = ts;
-      const t = (ts - start) / 1000;
-      // the disc's band scroll and the particles' orbits are both driven by
-      // uTime — feed them a 10×-slower clock so the hole rotates lazily
-      const rotT = t * 0.1;
-      discMat.uniforms.uTime.value = rotT;
-      pMat.uniforms.uTime.value = rotT + 9999.0;
-
-      const v = new THREE.Vector3(0, 0, 0).project(camera);
-      finalMat.uniforms.uBlackHolePosition.value.set(
-        v.x * 0.5 + 0.5,
-        v.y * 0.5 + 0.5
-      );
-      distortionMesh.lookAt(camera.position);
-
-      renderer.setRenderTarget(spaceRT);
-      renderer.render(spaceScene, camera);
-      renderer.setRenderTarget(distortionRT);
-      renderer.render(distortionScene, camera);
-      renderer.setRenderTarget(null);
-      renderer.render(finalScene, finalCam);
-
-      raf = requestAnimationFrame(frame);
-    };
-
-    const sync = () => {
-      const shouldRun = hovered && visible;
-      if (shouldRun && !raf) {
-        raf = requestAnimationFrame(frame);
-      } else if (!shouldRun && raf) {
-        cancelAnimationFrame(raf);
-        raf = 0;
-      }
-    };
-
-    const onEnter = () => {
-      hovered = true;
-      sync();
-    };
-    const onLeave = () => {
-      hovered = false;
-      sync();
-    };
-    card.addEventListener("pointerenter", onEnter);
-    card.addEventListener("pointerleave", onLeave);
-    // if the pointer is already resting on the card when we attach (page load /
-    // hot reload under the cursor), there'll be no enter event — seed from :hover
-    hovered = card.matches(":hover");
-    sync();
-
-    return () => {
-      card.removeEventListener("pointerenter", onEnter);
-      card.removeEventListener("pointerleave", onLeave);
-      ro.disconnect();
-      io.disconnect();
-      if (raf) cancelAnimationFrame(raf);
-      renderer.setRenderTarget(null);
-      spaceRT.dispose();
-      distortionRT.dispose();
-      noiseRT.dispose();
-      discGeo.dispose();
-      discMat.dispose();
-      pGeo.dispose();
-      pMat.dispose();
-      starGeo.dispose();
-      starMat.dispose();
-      distortionMesh.geometry.dispose();
-      distortionMat.dispose();
-      finalPlane.geometry.dispose();
-      finalMat.dispose();
-      noiseMat.dispose();
-      renderer.dispose();
-      if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
-    };
   }, []);
 
   return (
