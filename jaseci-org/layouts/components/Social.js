@@ -61,7 +61,7 @@ const Social = ({ source, className }) => {
     website,
   } = source;
   return (
-    <ul className={className}>
+    <ul className={`flex flex-wrap items-center gap-2 ${className ?? ""}`}>
       {facebook && (
         <li className="inline-block">
           <a

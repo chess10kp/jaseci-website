@@ -97,7 +97,7 @@ const Journey = () => {
           {/* Mobile Timeline - Single Column */}
           <div className="block md:hidden">
             <div className="absolute left-6 top-0 bottom-0 w-px bg-gradient-to-b from-primary-orange via-primary-yellow to-primary-orange/20 shadow-[0_0_10px_rgba(255,149,0,0.3)]"></div>
-            
+
             <div className="space-y-4">
               {items.map((item, i) => (
                 <div
@@ -171,7 +171,7 @@ const Journey = () => {
                       <span className="relative text-[10px] lg:text-xs font-bold text-white z-10 drop-shadow-sm">
                         {item.number}
                       </span>
-                      
+
                       <div className="absolute inset-0 rounded-full border-2 border-primary-orange/50 animate-ping"></div>
                     </div>
                   </div>
@@ -182,14 +182,14 @@ const Journey = () => {
                   }`}>
                     <div className="relative group">
                       <div className={`absolute top-6 lg:top-8 w-6 lg:w-8 h-px bg-gradient-to-r ${
-                        i % 2 === 0 
-                          ? 'from-primary-orange to-transparent right-0' 
+                        i % 2 === 0
+                          ? 'from-primary-orange to-transparent right-0'
                           : 'from-transparent to-primary-orange left-0'
                       }`}></div>
 
                       <div className="relative bg-gradient-to-br from-dark-bg/90 via-dark-bg/80 to-dark-bg/90 backdrop-blur-sm border border-light-bg/20 rounded-xl p-3 lg:p-4 hover:border-primary-orange/40 transition-all duration-300 hover:shadow-xl hover:shadow-primary-orange/10 hover:transform hover:scale-[1.02]">
                         <div className="absolute inset-0 rounded-xl bg-gradient-to-br from-primary-orange/5 via-transparent to-primary-yellow/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-                        
+
                         <div className="flex items-center justify-between mb-2 lg:mb-3">
                           <div className="relative">
                             <span className="relative inline-flex items-center px-2 py-1 text-xs sm:text-sm font-bold text-primary-orange bg-primary-orange/10 border border-primary-orange/30 rounded-md hover:bg-primary-orange/20 hover:border-primary-orange/50 transition-all duration-300">
@@ -231,7 +231,7 @@ const Journey = () => {
             </div>
           </div>
         </div>
-        
+
         {/* Journey continues message */}
         <div className="text-center mt-12 pt-8 border-t border-light-bg/10">
           <p className="text-lg sm:text-xl text-primary-orange font-medium italic opacity-80 hover:opacity-100 transition-opacity duration-300">
@@ -262,7 +262,7 @@ const Journey = () => {
             transform: translateX(0);
           }
         }
-        
+
         @keyframes slideInRight {
           from {
             opacity: 0;
