@@ -1,30 +1,3 @@
-/* Circular — Supabase's brand typeface. It's licensed (not free) and is NOT
-   bundled here. Drop the .woff2 files into /public/fonts with the exact names
-   below and they take over automatically. Until then, text falls back to Geist
-   (next entry in --font-sans), so the site renders unchanged. See
-   /public/fonts/README.md. */
-@font-face {
-  font-family: "Circular";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("/fonts/circular-book.woff2") format("woff2");
-}
-@font-face {
-  font-family: "Circular";
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src: url("/fonts/circular-medium.woff2") format("woff2");
-}
-@font-face {
-  font-family: "Circular";
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url("/fonts/circular-bold.woff2") format("woff2");
-}
-
 :root {
   --background: #161616;
   --background-alt: #161616; /* the dark backend — secondary band colour */
@@ -46,7 +19,7 @@
   --tint: rgba(255, 255, 255, 0.08); /* hover wash on flat surfaces */
 
   --font-sans:
-    "Work Sans", "Circular", var(--font-geist), -apple-system,
+    "Work Sans", var(--font-geist), -apple-system,
     BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   /* Paragraph / body face: Mr Eaves XL Sans via Adobe Fonts (Typekit). It loads
      only through your Adobe web-project kit (wired in app/layout.tsx) — there's
@@ -54,7 +27,7 @@
      unchanged until the kit is live. Confirm the exact family name in your kit
      matches "mr-eaves-xl-sans". */
   --font-body:
-    "Work Sans", "mr-eaves-xl-sans", "Circular", var(--font-geist),
+    "Work Sans", var(--font-geist),
     -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial,
     sans-serif;
   --font-mono:
