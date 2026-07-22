@@ -5,37 +5,48 @@ import styles from "./HeroCode.module.css";
 
 /* ───────────────────────────────────────────────
    HeroCode — the hero's other half: a copyable Jac
-   source block. One snippet shows the core idea —
-   model data as a graph, mark a walker :pub, and it
-   becomes a persisted, routable API. Copy grabs the
-   source.
+   source block. One snippet shows the core idea of
+   Object-Spatial Programming: a grid where each cell
+   is a node, orthogonal neighbors are linked with
+   undirected edges, and a walker flood-fills every
+   connected cell of the starting color — stopping
+   cleanly at walls of a different color.
+   Copy grabs the source.
    ─────────────────────────────────────────────── */
 
-const CODE = `node Task {
-    has title: str;
-    has done: bool = False;
-    has dependents: list[Task];
-}
+const CODE = `node Cell { has color: str; }
 
-walker:pub add_task {
-    has title: str;
-    can create with Root entry {
-        task = Task(title=self.title);
-        root ++> task;
-        report {"id": jid(task), "title": task.title};
+walker FloodFill {
+    has old: str;
+    has new: str;
+    can fill with Cell entry {
+        if here.color == self.old {
+            here.color = self.new;
+            visit [-->];   # recurse into every neighbor
+        }
     }
 }
 
-sem classify = "classify a task's priority";
-def classify(task: Task) -> str by llm; 
+with entry {
+    map = [".#.", "...", ".#."];
+    g = [[Cell(color=c) for c in row] for row in map];
+    for r in range(3) {
+        for c in range(3) {
+            if c < 2 { g[r][c] <++> g[r][c + 1]; }
+            if r < 2 { g[r][c] <++> g[r + 1][c]; }
+        }
+    }
+    g[0][0] spawn FloodFill(old=".", new="o");
+    for row in g { print("".join(c.color for c in row)); }
+}
 `;
 
 /* ── per-line tokenizer — comment / string / keyword ─────────────────── */
 
 const JAC_KW =
-  "node|edge|walker|has|can|with|entry|exit|root|here|self|" +
+  "obj|node|edge|walker|has|can|with|entry|exit|root|here|self|" +
   "def:pub|def:priv|import|from|glob|global|visit|report|del|" +
-  "return|if|else|elif|for|in|not|and|or|async|await|lambda|" +
+  "return|if|else|elif|for|in|not|and|or|async|await|lambda|by|sem|llm|spawn|" +
   "True|False|None|" +
   /* type annotations */
   "str|int|float|bool|list|dict|tuple|set|any";

@@ -1,0 +1,1733 @@
+.home_page {
+  font-family: var(--font-sans);
+}
+/* ---------- nav ---------- *//* The nav rides in a sticky "dock". At the top of the page it's a flush,
+   full-width bar with a hairline underline; once NavDetach adds
+   `nav-detached` to <html> (on first scroll) the dock lifts off the top edge
+   and the inner nav morphs into a centred, fully-bordered floating box. It's
+   all transitions — and the vertical gap comes from the sticky `top` offset
+   (not extra height), so nothing below it shifts. */.home_navDock {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  padding: 0;
+  /* dark nav — re-declare the dark palette (same values as the .sectionDark
+     band class in globals.css) so the inner .nav, brand mark, and links
+     render on the dark backend and blend with the dark hero. No background
+     is set here on purpose: navDock stays transparent so the bordered .nav
+     box still floats cleanly once it detaches on scroll. */
+  --background: var(--background-alt);
+  --foreground: #ededed;
+  --border: #565656;
+  --muted: #a3a3a3;
+  --ink-soft: #ededed;
+  --grey-3: #565656;
+  --grey-4: #333333;
+  --hairline-faint: rgba(255, 255, 255, 0.22);
+  --hatch: rgba(255, 255, 255, 0.08);
+  --tint: rgba(255, 255, 255, 0.08);
+  color: #ededed;
+  transition:
+    top 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+    padding 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.home_nav {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 24px 200px;
+  /* white base with a faint grey diagonal hatch — a technical/blueprint
+     texture behind the nav content. The :hover orange fill uses a `background`
+     shorthand, so it cleanly overrides both the colour and this hatch. */
+  background-color: var(--background);
+  background-image: repeating-linear-gradient(
+    45deg,
+    var(--hatch) 0,
+    var(--hatch) 1px,
+    transparent 1px,
+    transparent 9px
+  );
+  /* a constant 1px border (sides transparent) so the full outline can fade in
+     with no layout shift; only the bottom hairline shows while flush */
+  border: 1px solid transparent;
+  border-bottom-color: var(--border);
+  transition:
+    max-width 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+    padding 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+    border-color 0.2s ease,
+    background 0.2s ease,
+    color 0.2s ease;
+}
+/* floating state — NavDetach sets html.nav-detached once the page scrolls */html.nav-detached .home_navDock {
+  top: 12px;
+  padding: 0 16px;
+}
+html.nav-detached .home_nav {
+  /* wide box — insets from the edges but only shrinks modestly */
+  max-width: 1400px;
+  padding: 14px 130px;
+  border-color: var(--border);
+  /* corners stay sharp (no radius) */
+}
+/* orange registration-mark plus signs, one per corner of the box — drawn as
+   two crossed 1px arms, revealed only once the nav detaches */.home_corner {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+.home_corner::before, 
+.home_corner::after {
+  content: "";
+  position: absolute;
+  background: var(--accent);
+}
+.home_corner::before {
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  transform: translateY(-50%);
+}
+.home_corner::after {
+  left: 50%;
+  top: 0;
+  width: 1px;
+  height: 100%;
+  transform: translateX(-50%);
+}
+/* centre each marker on the corner's border centre-line: -0.5px lands the
+   marker's centre on the middle of the 1px border (not its outer edge), then
+   pull back half its own size. This sits the crosshair arms directly on top of
+   the black border lines instead of running parallel just outside them, and
+   snaps the 1px arms to the pixel grid so they stay crisp. */.home_cornerTL {
+  top: -0.5px;
+  left: -0.5px;
+  transform: translate(-50%, -50%);
+}
+.home_cornerTR {
+  top: -0.5px;
+  right: -0.5px;
+  transform: translate(50%, -50%);
+}
+.home_cornerBL {
+  bottom: -0.5px;
+  left: -0.5px;
+  transform: translate(-50%, 50%);
+}
+.home_cornerBR {
+  bottom: -0.5px;
+  right: -0.5px;
+  transform: translate(50%, 50%);
+}
+html.nav-detached .home_corner {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {.home_navDock, 
+  .home_nav, 
+  .home_corner {
+    transition: none;
+  }
+}
+.home_brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: -0.02em;
+}
+/* Jaseci hexagon mark */.home_brandMark {
+  height: 22px;
+  width: auto;
+  display: block;
+}
+.home_navLinks {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  font-size: 14px;
+}
+.home_navLinks a {
+  padding-bottom: 2px;
+}
+.home_navLinks a.navIcon {
+  display: inline-flex;
+  align-items: center;
+  padding-bottom: 0;
+  line-height: 1;
+}
+/* hamburger toggle — hidden on desktop, shown under the mobile media query
+   below. The three bars animate into an X via .menuToggleOpen. */.home_menuToggle {
+  display: none;
+}
+/* full-viewport tap target to close an open mobile menu. Hidden on desktop;
+   rendered (JSX) only when the menu is open. */.home_menuBackdrop {
+  display: none;
+}
+/* ---------- section base ---------- */.home_section {
+  padding: 120px 48px;
+  max-width: 1560px;
+  margin: 0 auto;
+  width: 100%;
+}
+.home_eyebrow {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 32px;
+}
+.home_h2 {
+  font-family: var(--font-sans);
+  font-size: clamp(36px, 5vw, 64px);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  margin-bottom: 32px;
+  max-width: 900px;
+}
+.home_body {
+  font-size: 20px;
+  font-weight: 400;
+  max-width: 720px;
+  line-height: 1.65;
+  color: var(--foreground);
+}
+/* Running body copy / paragraphs use the body face (Mr Eaves XL — see
+   --font-body in globals.css). Headings & mono labels are untouched. */.home_body, 
+.home_lead, 
+.home_heroLede, 
+.home_finalSection p, 
+.home_projectCardDesc, 
+.home_bentoDesc {
+  font-family: var(--font-body);
+}
+.home_body + .home_body {
+  margin-top: 24px;
+}
+/* ---------- the receipt — code duel under the stack frame ---------- *//* the editors prove the collapse; keep a modest gap under the closing line */.home_compareSection {
+  padding-top: 96px;
+}
+.home_compareSection .home_body {
+  margin-bottom: 40px;
+}
+/* heading sized below the full .h2 so it doesn't compete with the closing line */.home_compareSection .home_h2 {
+  font-size: clamp(32px, 3.4vw, 46px);
+  margin-bottom: 16px;
+}
+/* ---------- the ask → so i built jaseci ---------- *//* stacked top/bottom: the copy + evolution step cards ride on top, the trend
+   graph sits underneath, centered. (Was side-by-side; reformatted into rows so
+   the cards run horizontally above the graph.) */.home_askEcoLayout {
+  display: flex;
+  flex-direction: column;
+  gap: 64px;
+}
+/* tighten the space below the lineage graph so the ecosystem frame sits closer */.home_section:has(.home_askEcoLayout) {
+  padding-bottom: 40px;
+}
+.home_askVisual {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.home_askEcoContent {
+  min-width: 0;
+}
+/* the two headings that punctuate the scroll get extra breathing room above */.home_askEcoHeading {
+  margin-top: 88px;
+  scroll-margin-top: 96px;
+}
+.home_accent {
+  color: var(--accent);
+}
+/* struck-through "more": the word stays black, only the strike line is orange */.home_strikeMore {
+  color: var(--foreground);
+  text-decoration-color: var(--accent);
+}
+/* ---------- why / conviction ---------- */.home_why {
+  overflow: hidden;
+}
+.home_lead {
+  /* matches the ask section's body copy (.body): flat 20px, same line-height */
+  font-size: 20px;
+  max-width: 860px;
+  line-height: 1.55;
+  letter-spacing: -0.01em;
+  color: #111;
+}
+/* a clear empty line of space between the two manifesto paragraphs */.home_lead + .home_lead {
+  margin-top: 2.4em;
+}
+.home_leadPunch {
+  margin-top: 20px;
+  font-size: clamp(22px, 2.6vw, 30px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: var(--muted);
+}
+.home_leadPunch span {
+  color: #000;
+  border-bottom: 3px solid var(--accent);
+  padding-bottom: 2px;
+}
+.home_pillars {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 72px;
+  border: 1px solid #000;
+}
+.home_pillar {
+  padding: 40px;
+  border-right: 1px solid #000;
+  position: relative;
+}
+.home_pillar::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(
+    90deg,
+    #ee5a24,
+    #ff4d9d 45%,
+    #a855f7 70%,
+    #22d3ee
+  );
+}
+.home_pillar:last-child {
+  border-right: none;
+}
+.home_pillarTag {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 6px 12px;
+  border: 1px solid #000;
+  border-radius: 999px;
+  margin-bottom: 24px;
+}
+.home_pillarTitle {
+  font-size: clamp(24px, 2.6vw, 32px);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  margin-bottom: 16px;
+}
+.home_pillarBody {
+  font-size: 17px;
+  line-height: 1.55;
+  color: #1a1a1a;
+  max-width: 440px;
+}
+.home_conviction {
+  margin-top: 72px;
+  font-size: clamp(28px, 3.6vw, 46px);
+  font-weight: 700;
+  line-height: 1.16;
+  letter-spacing: -0.03em;
+  max-width: 960px;
+  padding-left: 28px;
+  border-left: 4px solid #000;
+}
+.home_carry {
+  margin-top: 40px;
+  font-size: clamp(20px, 2.2vw, 26px);
+  line-height: 1.4;
+  color: var(--muted);
+  max-width: 720px;
+}
+.home_carry strong {
+  color: #000;
+}
+/* ---------- hero ---------- */.home_hero {
+  padding-top: 80px;
+  padding-bottom: 64px;
+}
+.home_heroGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 56px;
+  align-items: center;
+}
+.home_heroCopy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  /* let this grid item shrink below its content's min-content (the long
+     install command) so it can't push the hero column past the viewport */
+  min-width: 0;
+}
+.home_heroVisual {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  /* fill the hero's full height so the code panel stretches to match the
+     copy column — the hero's other half, top to bottom */
+  align-self: stretch;
+  min-width: 0;
+}
+.home_heroHeadline {
+  font-size: clamp(26px, 3.4vw, 44px);
+  font-weight: 600;
+  line-height: 1.22;
+  letter-spacing: -0.025em;
+  margin-bottom: 18px;
+}
+.home_heroLede {
+  font-size: 20px;
+  line-height: 1.65;
+  font-weight: 400;
+  color: var(--foreground);
+  max-width: 640px;
+}
+.home_heroPoints {
+  list-style: none;
+  margin: 22px 0 0;
+  padding: 0;
+  max-width: 640px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+}
+.home_heroPoints li {
+  position: relative;
+  padding-left: 22px;
+  font-size: 17px;
+  line-height: 1.6;
+  font-weight: 400;
+  color: var(--foreground);
+}
+.home_heroPoints li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 7px;
+  height: 7px;
+  background: var(--accent);
+}
+.home_heroPoints code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  color: var(--foreground);
+  background: var(--hatch);
+  padding: 1px 5px;
+  border: 1px solid var(--border);
+}
+/* ---------- bridge — the one idea ---------- */.home_bridgeSection {
+  padding-top: 120px;
+  padding-bottom: 120px;
+  max-width: 1560px;
+}
+.home_bridgeLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 56px;
+  align-items: center;
+}
+.home_bridgeHeadline {
+  font-family: var(--font-sans);
+  font-size: clamp(32px, 4.2vw, 52px);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  margin: 0 0 28px;
+  max-width: 16ch;
+}
+.home_bridgeBody {
+  font-family: var(--font-body);
+  font-size: 19px;
+  font-weight: 400;
+  line-height: 1.65;
+  color: var(--foreground);
+  max-width: 540px;
+}
+.home_bridgeBody em {
+  font-style: italic;
+  color: var(--foreground);
+}
+.home_inlineCode {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  padding: 0.05em 0.3em;
+  border: 1px solid var(--border);
+  background: var(--background);
+}
+.home_consequences {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  list-style: none;
+  margin: 36px 0 0;
+  padding: 0;
+}
+.home_consequences a {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  color: var(--foreground);
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.home_consequences a:hover {
+  background: var(--foreground);
+  color: var(--background);
+  border-color: var(--foreground);
+}
+/* ---------- capability panels wrapper ---------- */.home_panelsSection {
+  padding-top: 40px;
+  padding-bottom: 40px;
+}
+/* ---------- object-spatial programming (the one idea) ---------- *//* the box carries its own border, so the section just gives it room; a modest
+   gap below hands into the capability panels that follow */.home_ospSection {
+  padding-top: 64px;
+  padding-bottom: 64px;
+}
+/* ---------- closing line ---------- */.home_closingSection {
+  padding: 120px 48px;
+  text-align: center;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.home_closingLine {
+  font-family: var(--font-sans);
+  font-size: clamp(22px, 3.6vw, 40px);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  margin: 0 auto 36px;
+  max-width: 18ch;
+}
+.home_closingHairline {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.home_closingHairline i {
+  display: block;
+  width: 48px;
+  height: 1px;
+  background: var(--border);
+  position: relative;
+  overflow: hidden;
+}
+.home_closingHairline i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  transform: translateX(-100%);
+  animation: hairSweep_home 2.8s ease-in-out infinite;
+}
+@keyframes hairSweep_home {
+  0%,
+  20% {
+    transform: translateX(-100%);
+  }
+  50%,
+  70% {
+    transform: translateX(100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {.home_closingHairline i::after {
+    animation: none;
+    transform: none;
+    opacity: 0.4;
+  }
+}
+/* ---------- build-anything matrix ---------- */.home_matrixSection .home_body {
+  margin-bottom: 40px;
+}
+.home_matrix {
+  border: 1px solid var(--border);
+}
+.home_matrixHead, 
+.home_matrixRow {
+  display: grid;
+  grid-template-columns: minmax(140px, 0.4fr) 1fr;
+  gap: 16px;
+  padding: 16px 20px;
+}
+.home_matrixHead {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+  background-image: repeating-linear-gradient(
+    45deg,
+    var(--hatch) 0,
+    var(--hatch) 1px,
+    transparent 1px,
+    transparent 9px
+  );
+}
+.home_matrixRow {
+  border-bottom: 1px solid var(--border);
+  font-size: 15px;
+}
+.home_matrixRow:last-child {
+  border-bottom: none;
+}
+.home_matrixRow code {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+/* ---------- the F*CK bin — a thin wire-mesh trash can ---------- */.home_jarSection {
+  display: grid;
+  grid-template-columns: minmax(280px, 360px) 1fr;
+  gap: 64px;
+  align-items: center;
+}
+/* the block-tower "stack" section: center the tower + copy as a balanced pair
+   (instead of the copy spreading to the right edge via 1fr) with a bit more
+   room between them. Desktop only — ≤900px the shared rule still stacks. */@media (min-width: 901px) {.home_jarSection.stackSection {
+    grid-template-columns: minmax(280px, 360px) minmax(0, 620px);
+    justify-content: center;
+    gap: clamp(64px, 6vw, 100px);
+    /* nudge the whole tower + copy pair 60px right (this section only;
+       transform = no reflow, so nothing else on the page moves) */
+    transform: translateX(60px);
+  }
+}
+.home_jarCopy {
+  max-width: 620px;
+}
+/* the jar/tower section headings sit in a ~620px column beside the graphic; at
+   the base .h2 size the long "…Python and its abstractions." line wraps to four
+   lines. Scale the heading down with the column (vw-tracked, capped at 46px) so
+   it settles into three lines on desktop. */.home_jarCopy .home_h2 {
+  font-size: clamp(32px, 3.4vw, 46px);
+}
+.home_jarColumn {
+  display: flex;
+  width: 100%;
+  align-items: stretch;
+  justify-content: center;
+}
+.home_jar {
+  /* the can silhouette — hairline (1px) to match the Pocketnest card border */
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+  border: 1px solid var(--border);
+  border-top: none; /* the ink label band is the top of the can */
+  border-radius: 0 0 10px 10px;
+  background: var(--background);
+  display: flex;
+  flex-direction: column;
+}
+.home_jarLabel {
+  /* the can's top band / label */
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: clamp(48px, 5vw, 72px);
+  letter-spacing: 0.04em;
+  line-height: 1;
+  text-align: center;
+  padding: 24px 0;
+  background: var(--foreground);
+  color: var(--background);
+  border-radius: 0;
+  position: relative;
+  margin: 0 -1px; /* cover the 1px side hairlines */
+}
+/* the metal hoop above the label */.home_jar::before {
+  content: "";
+  position: absolute;
+  top: -9px;
+  left: -7px;
+  right: -7px;
+  height: 9px;
+  background: var(--foreground);
+  border-radius: 4px 4px 0 0;
+}
+.home_jarBody {
+  /* the wire-mesh body the hex tiles drop into */
+  position: relative;
+  flex: 1;
+  min-height: 520px;
+  overflow: hidden;
+  border-radius: 0 0 10px 10px;
+  background-color: var(--background);
+  /* 1px diamond wire mesh — the same hairline weight as the borders */
+  background-image:
+    repeating-linear-gradient(60deg, transparent 0 13px, var(--border) 13px 14px),
+    repeating-linear-gradient(-60deg, transparent 0 13px, var(--border) 13px 14px);
+}
+/* ---------- proof ---------- */.home_proofTriad {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+.home_proofTriad span {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-weight: 600;
+  padding: 8px 14px;
+  border: 1px solid #000;
+}
+.home_proofTriad span:nth-child(2) {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+.home_proofBlocks {
+  margin-top: 8px;
+}
+.home_proofBlock {
+  margin-top: 72px;
+  padding-top: 72px;
+  border-top: 1px solid #000;
+}
+.home_proofTag {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--accent);
+}
+.home_proofTagNum {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #000;
+  color: #fff;
+  font-size: 11px;
+}
+.home_proofBlockTitle {
+  font-size: clamp(28px, 3.4vw, 44px);
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  margin-bottom: 18px;
+  max-width: 760px;
+}
+.home_proofBlockLede {
+  font-size: 19px;
+  line-height: 1.55;
+  max-width: 660px;
+}
+/* proof › case studies — stat grid */.home_statGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid #000;
+  margin-top: 40px;
+}
+.home_statCell {
+  padding: 36px 28px;
+  border-right: 1px solid #000;
+}
+.home_statCell:first-child {
+  padding-left: 0;
+}
+.home_statCell:last-child {
+  padding-right: 0;
+  border-right: none;
+}
+.home_statNum {
+  font-size: clamp(40px, 4.6vw, 60px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  margin-bottom: 14px;
+}
+.home_statLabel {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.home_proofQuote {
+  margin-top: 40px;
+  max-width: 680px;
+  font-size: 20px;
+  line-height: 1.5;
+  border-left: 2px solid var(--accent);
+  padding-left: 24px;
+}
+.home_proofQuote cite {
+  display: block;
+  margin-top: 16px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-style: normal;
+  color: var(--muted);
+}
+.home_proofLink {
+  display: inline-block;
+  margin-top: 32px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 600;
+  border-bottom: 1px solid #000;
+  padding-bottom: 4px;
+  transition: color 0.15s, border-color 0.15s;
+}
+.home_proofLink:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+/* proof › institutions — logo wall (inverted) */.home_logoWall {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: 40px;
+  background: #000;
+  border: 1px solid #000;
+}
+.home_logoCell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  padding: 52px 32px;
+  border-right: 1px solid rgba(255, 255, 255, 0.16);
+}
+.home_logoCell:last-child {
+  border-right: none;
+}
+.home_logoImgWrap {
+  position: relative;
+  width: 100%;
+  height: 54px;
+}
+.home_logoCaption {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.55);
+}
+/* proof › research — paper list */.home_paperList {
+  margin-top: 40px;
+  border-top: 1px solid #000;
+}
+.home_paperRow {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 26px 8px 26px 0;
+  border-bottom: 1px solid #000;
+  transition: padding-left 0.15s ease;
+}
+.home_paperRow:hover {
+  padding-left: 16px;
+}
+.home_paperKey {
+  flex-shrink: 0;
+  min-width: 92px;
+  padding: 9px 14px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #fff;
+  background: #000;
+  transition: background 0.15s ease;
+}
+.home_paperRow:hover .home_paperKey {
+  background: var(--accent);
+}
+.home_paperMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+.home_paperTitle {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  transition: color 0.15s ease;
+}
+.home_paperRow:hover .home_paperTitle {
+  color: var(--accent);
+}
+.home_paperVenue {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.home_paperArrow {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 20px;
+  line-height: 1;
+  color: #000;
+  transition: transform 0.15s ease, color 0.15s ease;
+}
+.home_paperRow:hover .home_paperArrow {
+  color: var(--accent);
+  transform: translate(3px, -3px);
+}
+/* ---------- ecosystem ---------- *//* ECOSYSTEM — a full-width STAIRCASE. The 12 boxes sit in one horizontal row,
+   bottoms on a shared baseline, each taller than the box to its left, so the top
+   edge climbs to the right. They're connected: margin-left:-1px overlaps the
+   shared vertical borders into a single hairline; each box keeps its rectangular
+   form. The header is the bottom-left landing, parked in the open space above the
+   short left boxes. The accordion is kept (horizontal now): hover a box and it
+   widens and goes black while its neighbours shrink; its description fades in. */.home_ecoSection {
+  max-width: 1640px;
+  padding-left: clamp(24px, 4vw, 64px);
+  padding-right: clamp(24px, 4vw, 64px);
+  /* pulled in to close the gap up to the lineage graph above */
+  padding-top: 40px;
+}
+.home_ecoStage {
+  position: relative;
+  /* the CTA's resting height; the two rightmost columns leave this much room */
+  --cta-h: 110px;
+}
+/* the bottom-left landing, sitting in the open space above the short left steps */.home_stairHeader {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  margin: 0;
+  width: clamp(240px, 28%, 420px);
+  font-size: clamp(30px, 3.4vw, 50px);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  scroll-margin-top: 96px;
+  /* keep each explicit line (via <br />) unbroken so "We built Jaseci." stays
+     on one line instead of wrapping in the narrow column */
+  white-space: nowrap;
+}
+.home_bento {
+  margin-top: 40px;
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  height: 460px;
+  /* when the CTA jumps here, clear the sticky nav */
+  scroll-margin-top: 96px;
+}
+/* a column in the skyline — its height comes straight from the layout config
+   (--h, a %), so the row rises and dips irregularly. Holds 1–4 stacked boxes. */.home_stairCol {
+  flex: 1 1 0;
+  min-width: 0;
+  height: calc(var(--h) * 1%);
+  /* connect columns — overlap the shared vertical hairline */
+  margin-left: -1px;
+  display: flex;
+  flex-direction: column;
+  transition: flex-grow 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.home_stairCol:first-child {
+  margin-left: 0;
+}
+/* the two rightmost columns + the CTA, grouped into one flex item (≈2 columns
+   wide) so the CTA joins the accordion: hovering it grows it (the towers above
+   shrink) and widens the group (the left columns shrink). */.home_ctaGroup {
+  flex: 2 1 0;
+  min-width: 0;
+  height: 100%;
+  margin-left: -1px;
+  display: flex;
+  flex-direction: column;
+  transition: flex-grow 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+/* the two towers stand above the CTA, sharing the height left over above it */.home_ctaGroupTop {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  align-items: flex-end;
+}
+/* the CTA — a real box in the bottom-right that expands and shrinks with the
+   accordion (rests at --cta-h, grows tall on hover; sits on the baseline beside
+   the short 1ms column) */.home_ecoCta {
+  flex: 0 1 var(--cta-h);
+  min-height: 0;
+  margin-top: -1px;
+  box-sizing: border-box;
+  padding: 0 24px;
+  border: 1px solid var(--foreground);
+  background: var(--foreground);
+  color: var(--background);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  overflow: hidden;
+  transition: flex-grow 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+    flex-basis 0.5s cubic-bezier(0.16, 1, 0.3, 1), background 0.3s ease,
+    color 0.3s ease;
+}
+/* hovering the CTA keeps its shape — only the colour changes, black → orange */.home_ecoCta:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+.home_bentoBox {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  /* connect stacked boxes — overlap the shared horizontal hairline */
+  margin-top: -1px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  background: var(--background);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 6px;
+  overflow: hidden;
+  transition: flex-grow 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+    background 0.3s ease, color 0.3s ease;
+}
+.home_stairCol > .home_bentoBox:first-child {
+  margin-top: 0;
+}
+/* jac-client and jac-super ship expanded — the bigger share of their column,
+   description already showing. 2.6 (was 1.8) so the longer module copy fits
+   without clipping in the resting state. */.home_bentoBox.bentoBoxActive {
+  flex-grow: 2.6;
+}
+.home_bentoBoxActive .home_bentoDesc {
+  opacity: 1;
+}
+/* the accordion — pointer only, above the stacked breakpoint. Hovering a box
+   widens its whole column AND grows the box within it (its stackmate shrinks). */@media (hover: hover) and (min-width: 901px) {.home_stairCol:has(.home_bentoBox:hover) {
+    flex-grow: 2.6;
+  }
+.home_bentoBox:hover {
+    flex-grow: 4;
+    background: var(--foreground);
+    color: var(--background);
+    z-index: 2;
+  }
+/* the CTA group widens when one of its tower boxes is hovered (like any other
+     column). Hovering the CTA itself does NOT resize it — shape stays put, only
+     the colour changes (see .ecoCta:hover above). */.home_ctaGroup:has(.home_bentoBox:hover) {
+    flex-grow: 4;
+  }
+}
+.home_bentoStat {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+}
+.home_bentoContent {
+  min-width: 0;
+}
+.home_bentoName {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+/* hidden until the box expands (hover or active) */.home_bentoDesc {
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 1.4;
+  opacity: 0;
+  transition: opacity 0.35s ease 0.12s;
+}
+.home_bentoBox:hover .home_bentoDesc {
+  opacity: 1;
+}
+/* the install command / syntax token under the description ("pip install
+   byllm", "@schedule", …) — mono + accent so it reads as code; fades in with
+   the description */.home_bentoPip {
+  margin-top: 8px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.35s ease 0.12s;
+}
+.home_bentoBox:hover .home_bentoPip, 
+.home_bentoBoxActive .home_bentoPip {
+  opacity: 1;
+}
+/* the word that completes the stat (e.g. "10×" → "10× Faster"). Hidden until
+   the box expands, then it fades in after the number — mirrors .bentoDesc. */.home_bentoStatWord {
+  margin-left: 0.3em;
+  opacity: 0;
+  transition: opacity 0.35s ease 0.12s;
+}
+.home_bentoBox:hover .home_bentoStatWord, 
+.home_bentoBoxActive .home_bentoStatWord {
+  opacity: 1;
+}
+/* stats whose bare accent (1L, N+) reads as cryptic alone show their word in
+   the resting state, not just on expand */.home_bentoStatWordStatic {
+  opacity: 1;
+}
+/* stats whose accent is an abbreviation (1L, 1G): the letter gives way to the
+   full word on expand, so it reads "1 Language" rather than "1L Language". */.home_bentoBox:hover .home_bentoAccentSwap, 
+.home_bentoBoxActive .home_bentoAccentSwap {
+  display: none;
+}
+/* stacked: a plain vertical list, no staircase, no accordion */@media (max-width: 900px) {.home_stairHeader {
+    position: static;
+    width: auto;
+    margin-bottom: 24px;
+  }
+.home_bento {
+    flex-direction: column;
+    align-items: stretch;
+    height: auto;
+    margin-top: 24px;
+  }
+.home_stairCol {
+    height: auto;
+    margin-left: 0;
+    margin-top: -1px;
+  }
+.home_stairCol:first-child {
+    margin-top: 0;
+  }
+.home_bentoBox {
+    min-height: 110px;
+  }
+.home_bentoDesc, 
+  .home_bentoStatWord, 
+  .home_bentoPip {
+    opacity: 1;
+  }
+.home_bentoAccentSwap {
+    display: none;
+  }
+.home_ctaGroup {
+    height: auto;
+    margin-left: 0;
+    margin-top: -1px;
+  }
+.home_ctaGroupTop {
+    flex-direction: column;
+  }
+.home_ecoCta {
+    flex: none;
+    padding: 20px 24px;
+  }
+}
+/* ---------- projects + case studies ---------- */.home_cardGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: 64px;
+  border-top: 1px solid #000;
+}
+.home_card {
+  padding: 48px 32px;
+  border-right: 1px solid #000;
+  min-height: 280px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.home_card:last-child {
+  border-right: none;
+}
+.home_cardTitle {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  margin-bottom: 16px;
+}
+.home_cardMeta {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+/* ---------- projects (JacPacks showcase) ---------- *//* widen the projects block beyond the standard section cap */.home_projectsSection {
+  max-width: 1560px;
+}
+.home_projectsLayout {
+  display: flex;
+  gap: 48px;
+  /* stretch so the right column (cards + banner) matches the height of the
+     left intro column — cards run from the top of the heading to the bottom
+     of the body paragraph */
+  align-items: stretch;
+}
+.home_projectsIntro {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+.home_projectsIntro .home_h2 {
+  margin-bottom: 24px;
+}
+/* "Why did you / start coding?" sits in the narrow intro column, so trim the
+   size and keep each line unbroken — "start coding?" would otherwise wrap into
+   "start" / "coding?" at the base .h2 scale */.home_whyHeading {
+  font-size: clamp(28px, 3.2vw, 46px);
+  white-space: nowrap;
+}
+.home_projectsShowcase {
+  flex: 2.2 1 560px;
+  min-width: 0;
+  display: flex;
+  gap: 20px;
+  align-items: stretch;
+}
+.home_projectsCards {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  /* two equal rows that fill the stretched height so cards reach top-to-bottom */
+  grid-auto-rows: 1fr;
+  gap: 16px;
+}
+.home_projectCard {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 26px 20px;
+  border: 1px solid var(--border);
+  background: var(--background);
+  color: var(--foreground);
+  transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+.home_projectCard:hover {
+  background: #000;
+  color: #fff;
+  transform: translateY(-2px);
+}
+.home_projectCardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.home_projectCardMeta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.home_projectCardArrow {
+  font-size: 18px;
+  line-height: 1;
+  transition: color 0.15s ease, transform 0.15s ease;
+}
+.home_projectCard:hover .home_projectCardArrow {
+  color: var(--accent);
+  transform: translate(2px, -2px);
+}
+.home_projectCardTitle {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  margin-bottom: 6px;
+}
+.home_projectCardDesc {
+  font-size: 15px;
+  line-height: 1.55;
+  font-weight: 400;
+  color: var(--ink-soft);
+  transition: color 0.15s ease;
+}
+.home_projectCard:hover .home_projectCardDesc {
+  color: rgba(255, 255, 255, 0.78);
+}
+/* Media cards (FPS, Todo, Black Hole, Research Agent) — preview gif plays on hover */.home_projectCardFps, 
+.home_projectCardTodo, 
+.home_projectCardBlackhole, 
+.home_projectCardNetwork {
+  position: relative;
+  overflow: hidden;
+}
+/* keep meta + title above the media and scrim */.home_projectCardFps > div, 
+.home_projectCardTodo > div, 
+.home_projectCardBlackhole > div, 
+.home_projectCardNetwork > div {
+  position: relative;
+  z-index: 2;
+}
+.home_fpsMedia, 
+.home_todoMedia {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  z-index: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+/* dark scrim under the text so the title stays legible over the gif */.home_projectCardFps::after, 
+.home_projectCardTodo::after, 
+.home_projectCardBlackhole::after, 
+.home_projectCardNetwork::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.8),
+    rgba(0, 0, 0, 0.25) 55%,
+    rgba(0, 0, 0, 0.45)
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+.home_projectCardFps:hover .home_fpsMedia, 
+.home_projectCardFps:hover::after, 
+.home_projectCardTodo:hover .home_todoMedia, 
+.home_projectCardTodo:hover::after {
+  opacity: 1;
+}
+/* let the preview take over: hide the long description on hover */.home_projectCardFps:hover .home_projectCardDesc, 
+.home_projectCardTodo:hover .home_projectCardDesc, 
+.home_projectCardBlackhole:hover .home_projectCardDesc, 
+.home_projectCardNetwork:hover .home_projectCardDesc {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+/* the black hole preview: reveals on hover and fades back out when the pointer
+   leaves (same behaviour as the other media cards), but the visual is a live
+   three.js canvas filling the whole card rather than a gif. The generic
+   `.projectCardBlackhole > div` rule above would pull a plain div into the
+   card's flow (relative, z-index 2) — the child selector below out-specifies
+   it back to an absolute, full-bleed layer behind the text. */.home_projectCardBlackhole > .home_blackholeCanvas {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+.home_projectCardBlackhole:hover > .home_blackholeCanvas, 
+.home_projectCardBlackhole:hover::after {
+  opacity: 1;
+}
+/* the research-agent card gets the same treatment: a live three.js neural
+   network fills the card on hover instead of the gif */.home_projectCardNetwork > .home_networkCanvas {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+.home_projectCardNetwork:hover > .home_networkCanvas, 
+.home_projectCardNetwork:hover::after {
+  opacity: 1;
+}
+/* vertical scrolling "See more JacPacks" banner */.home_jacpacksBanner {
+  flex: 0 0 56px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--foreground);
+  background: var(--foreground);
+  color: var(--background);
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.home_jacpacksBanner:hover {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.home_jacpacksTrack {
+  /* absolute so the (very tall) vertical text doesn't dictate the banner's
+     height — the banner instead stretches to match the cards beside it */
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: jacpacksScroll_home 22s linear infinite;
+}
+.home_jacpacksPhrase {
+  writing-mode: vertical-rl;
+  white-space: nowrap;
+  padding-inline: 1.6em;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+/* 8 identical phrases, gap 0 → -12.5% advances exactly one phrase: seamless loop.
+   8 copies keep the strip filled even when it spans the full column height. */@keyframes jacpacksScroll_home {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-12.5%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {.home_jacpacksTrack {
+    animation: none;
+  }
+}
+@media (max-width: 900px) {.home_projectsLayout {
+    flex-direction: column;
+    gap: 40px;
+  }
+.home_projectsShowcase {
+    flex-direction: column;
+  }
+.home_jacpacksBanner {
+    flex: 0 0 auto;
+    min-height: 60px;
+  }
+.home_jacpacksTrack {
+    flex-direction: row;
+    animation: none;
+  }
+.home_jacpacksPhrase {
+    writing-mode: horizontal-tb;
+  }
+.home_jacpacksPhrase:not(:first-child) {
+    display: none;
+  }
+}
+@media (max-width: 520px) {.home_projectsCards {
+    grid-template-columns: 1fr;
+  }
+}
+/* ---------- ctas ---------- */.home_cta {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 48px;
+  padding: 20px 40px;
+  border: 2px solid var(--foreground);
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-weight: 600;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.home_cta:hover {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
+}
+/* all three CTAs (Discord / GitHub / Podcast) sit white at rest — the base
+   .cta owns the fill; these two just space the row out. Hover floods the
+   shared accent via .cta:hover. */.home_ctaSecondary {
+  margin-left: 16px;
+}
+.home_ctaPodcast {
+  margin-left: 16px;
+}
+/* brand icon (Discord / GitHub) inside each CTA. Collapsed to zero width and
+   hidden by default, it slides + fades in to the right of the label on hover
+   or keyboard focus. `currentColor` ties it to the label colour, so it reads
+   white on the orange hover fill. */.home_ctaLabel {
+  white-space: nowrap;
+}
+.home_ctaIcon {
+  flex: 0 0 auto;
+  width: 0;
+  height: 18px;
+  margin-left: 0;
+  opacity: 0;
+  overflow: hidden;
+  transition:
+    width 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+    margin-left 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.2s ease;
+}
+.home_cta:hover .home_ctaIcon, 
+.home_cta:focus-visible .home_ctaIcon {
+  width: 18px;
+  margin-left: 10px;
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {.home_ctaIcon {
+    transition: opacity 0.2s ease;
+  }
+}
+/* ---------- final + footer ---------- */.home_finalSection {
+  padding: 120px 48px;
+  text-align: center;
+  border-bottom: 1px solid var(--border);
+}
+.home_finalSection h2 {
+  font-family: var(--font-mono);
+  /* Each phrase stays on ONE line — the <br/> splits "Stay with the old." from
+     "Get left behind."; nowrap stops either from wrapping internally. Font is
+     sized so the longer line fits the 1000px box on desktop and down to small
+     phones (mono ≈ 0.6em/char × ~18 chars). */
+  font-size: clamp(24px, 6.5vw, 92px);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  max-width: 1000px;
+  margin: 0 auto 32px;
+  white-space: nowrap;
+}
+.home_finalSection p {
+  font-size: 20px;
+  max-width: 640px;
+  margin: 0 auto;
+  color: var(--muted);
+}
+/* closing footer band — inverted to the dark backend so it reads as a
+distinct, anchored base. Same token swap as .sectionDark in globals.css:
+re-declaring the dark palette flips the background and every descendant
+(including .footerSimple's var(--muted) text) to the light-on-dark scheme. */.home_siteFooter {
+  --background: var(--background-alt);
+  --foreground: #ededed;
+  --border: #ededed;
+  --muted: #a3a3a3;
+  --ink-soft: #e6e6e6;
+  --grey-3: #565656;
+  --grey-4: #333333;
+  --hairline-faint: rgba(255, 255, 255, 0.22);
+  --hatch: rgba(255, 255, 255, 0.08);
+  --tint: rgba(255, 255, 255, 0.08);
+
+  background: var(--background-alt);
+  color: #ededed;
+}
+.home_footerSimple {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 48px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  text-align: center;
+}
+/* ---------- responsive ---------- */@media (max-width: 900px) {.home_heroGrid {
+    grid-template-columns: 1fr;
+    gap: 48px;
+    min-height: auto;
+  }
+.home_bridgeLayout {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+.home_bridgeHeadline {
+    max-width: none;
+  }
+.home_closingSection {
+    padding: 80px 24px;
+  }
+.home_matrixHead, 
+  .home_matrixRow {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+/* tighten the row gap on small screens (already stacked) */.home_askEcoLayout {
+    gap: 40px;
+  }
+.home_jarSection {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+.home_jar {
+    max-width: 100%;
+  }
+.home_jarBody {
+    min-height: 340px;
+  }
+}
+@media (max-width: 768px) {.home_nav {
+    padding: 16px 24px;
+  }
+/* hamburger button reveal */.home_menuToggle {
+    display: inline-flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    color: inherit;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+  }
+.home_menuToggle span {
+    display: block;
+    width: 22px;
+    height: 2px;
+    background: currentColor;
+    transition: transform 0.25s ease, opacity 0.2s ease;
+  }
+/* bars fold into an X: outer bars move to centre line and rotate, middle
+     fades. translateY = span height (2px) + gap (5px) = 7px to meet the
+     centre bar. */.home_menuToggleOpen span:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+  }
+.home_menuToggleOpen span:nth-child(2) {
+    opacity: 0;
+  }
+.home_menuToggleOpen span:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+/* backdrop only renders (JSX) when the menu is open; on mobile it fills
+     the viewport behind the dropdown so a tap outside closes the menu. */.home_menuBackdrop {
+    position: fixed;
+    inset: 0;
+    display: block;
+    border: none;
+    padding: 0;
+    margin: 0;
+    background: rgba(0, 0, 0, 0.5);
+    cursor: pointer;
+  }
+/* nav links become a hamburger dropdown on mobile — the inline row is
+     hidden and re-opened as a vertical panel under the nav. The same .navLinks
+     DOM is reused (single source of truth); .navLinksOpen flips display on.
+     The panel is positioned absolutely against .nav (position: relative) so it
+     tracks the floating box in the detached state too. */.home_navLinks {
+    position: absolute;
+    top: calc(100% + 12px);
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 8px 0;
+    background-color: var(--background);
+    background-image: repeating-linear-gradient(
+      45deg,
+      var(--hatch) 0,
+      var(--hatch) 1px,
+      transparent 1px,
+      transparent 9px
+    );
+    border: 1px solid var(--border);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    display: none;
+  }
+.home_navLinksOpen {
+    display: flex;
+  }
+.home_navLinks a {
+    width: 100%;
+    padding: 12px 24px;
+  }
+.home_navLinks a.navIcon {
+    padding: 12px 24px;
+  }
+.home_section {
+    padding: 80px 24px;
+  }
+.home_statGrid, 
+  .home_logoWall, 
+  .home_cardGrid, 
+  .home_pillars {
+    grid-template-columns: 1fr;
+  }
+.home_statCell, 
+  .home_card, 
+  .home_pillar {
+    border-right: none;
+    border-bottom: 1px solid #000;
+  }
+.home_statCell:last-child, 
+  .home_card:last-child, 
+  .home_pillar:last-child {
+    border-bottom: none;
+  }
+.home_conviction {
+    padding-left: 20px;
+  }
+.home_statCell {
+    padding: 28px 0;
+  }
+.home_logoCell {
+    border-right: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  }
+.home_logoCell:last-child {
+    border-bottom: none;
+  }
+.home_proofBlock {
+    margin-top: 56px;
+    padding-top: 56px;
+  }
+.home_paperRow {
+    gap: 16px;
+  }
+.home_paperKey {
+    min-width: 0;
+  }
+.home_ctaSecondary {
+    margin-left: 0;
+    margin-top: 16px;
+  }
+.home_finalSection {
+    padding: 96px 24px;
+  }
+.home_footerSimple {
+    padding: 32px 24px;
+  }
+.home_jarLabel {
+    font-size: clamp(36px, 10vw, 56px);
+  }
+}

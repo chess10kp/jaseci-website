@@ -1,0 +1,175 @@
+/* BlockTower — a 3D stack of "jenga" blocks: Python at the base, the broken
+   abstractions piled on top, each one leaning further out of true the higher
+   the tower climbs. Pure CSS 3D (perspective + preserve-3d), so the names on
+   the long faces and the logos on the end faces are genuinely warped by the
+   perspective. Hovering a block highlights just that block in accent orange.
+   Stacking is CSS-driven (var(--i) × var(--H)) so it stays tight at any size;
+   the per-block lean is inlined onto the inner .lean wrapper from BlockTower.tsx. */.blocktower_scene {
+  /* block dimensions — long : deep : tall, roughly jenga proportions */
+  --L: 294px; /* long face width  → the name  */
+  --H: 64px; /*  block height                 */
+  --D: 104px; /* end face width   → the logo  */
+
+  width: 100%;
+  min-height: 780px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 36px;
+  perspective: 1500px;
+  perspective-origin: 50% 40%;
+  overflow: visible;
+}
+.blocktower_tower {
+  position: relative;
+  width: var(--L);
+  height: calc(var(--H) * var(--levels, 9));
+  transform-style: preserve-3d;
+  /* the camera angle — turned so we read the long face + the left end, tilted
+     so a sliver of the tops shows. Looks 3D. Nudged right so the top block has
+     room to overhang off the left edge. */
+  transform: translateX(40px) rotateX(-14deg) rotateY(30deg);
+  transform-origin: 50% 100%;
+  pointer-events: none;
+}
+/* outer wrapper — stacks each block by its index. CSS-driven, so a responsive
+   --H change keeps the stack tight at every size. */.blocktower_block {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: var(--L);
+  height: var(--H);
+  transform-style: preserve-3d;
+  transform: translateX(-50%) translateY(calc(var(--H) * var(--i) * -1));
+  pointer-events: none;
+}
+/* inner wrapper — the per-block lean (offset + tilt), inlined from the TSX */.blocktower_lean {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+.blocktower_face {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  border: 1px solid var(--border);
+  background: var(--background);
+  /* only the faces are hit targets, so hovering recolors the one block you point at */
+  pointer-events: auto;
+  transition: background-color 0.18s ease;
+}
+/* long faces — L × H */.blocktower_front {
+  width: var(--L);
+  height: var(--H);
+  transform: translate(-50%, -50%) translateZ(calc(var(--D) / 2));
+}
+.blocktower_back {
+  width: var(--L);
+  height: var(--H);
+  transform: translate(-50%, -50%) translateZ(calc(var(--D) / -2)) rotateY(180deg);
+}
+/* end faces — D × H */.blocktower_end {
+  width: var(--D);
+  height: var(--H);
+  transform: translate(-50%, -50%) rotateY(90deg) translateZ(calc(var(--L) / 2));
+}
+.blocktower_endL {
+  width: var(--D);
+  height: var(--H);
+  transform: translate(-50%, -50%) rotateY(-90deg) translateZ(calc(var(--L) / 2));
+}
+/* top & bottom — L × D */.blocktower_top {
+  width: var(--L);
+  height: var(--D);
+  transform: translate(-50%, -50%) rotateX(90deg) translateZ(calc(var(--H) / 2));
+}
+.blocktower_bottom {
+  width: var(--L);
+  height: var(--D);
+  transform: translate(-50%, -50%) rotateX(-90deg) translateZ(calc(var(--H) / 2));
+}
+.blocktower_name {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 22px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--foreground);
+  white-space: nowrap;
+  transition: color 0.18s ease;
+}
+.blocktower_logo {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+  -webkit-user-drag: none;
+  user-select: none;
+  transition: filter 0.18s ease;
+}
+/* the top "Your Application" block — a solid black block. The front reads pure
+   black; the side + top faces take lighter shades of black so it still looks
+   3D (a shaded solid) instead of a flat black face sitting on white sides. */.blocktower_isDark .blocktower_face {
+  background: #202020; /* side / end faces */
+}
+.blocktower_isDark .blocktower_front {
+  background: #000; /* head-on face — the darkest */
+}
+.blocktower_isDark .blocktower_top {
+  background: #383838; /* the top catches the most light — the lightest shade */
+}
+.blocktower_isDark .blocktower_name {
+  color: #fff;
+}
+/* hover — highlight just the block under the cursor in accent orange, flipping
+   its name + logo to white so they stay legible */.blocktower_block:hover .blocktower_face {
+  background: var(--accent);
+}
+.blocktower_block:hover .blocktower_name {
+  color: #fff;
+}
+.blocktower_block:hover .blocktower_logo {
+  filter: brightness(0) invert(1);
+}
+/* ── dark theme ──────────────────────────────────────────────────────
+   The brand logos are dark marks — knock them out to paper so they read
+   on the inverted faces (the orange hover knockout above already matches). */html[data-theme="dark"] .blocktower_logo {
+  filter: brightness(0) invert(1);
+}
+/* the "Your Application" monolith flips to a paper block, its lit-solid
+   shading inverted (top face lightest); hover still floods it orange */html[data-theme="dark"] .blocktower_isDark .blocktower_face {
+  background: #d9d9d9;
+}
+html[data-theme="dark"] .blocktower_isDark .blocktower_front {
+  background: #ededed;
+}
+html[data-theme="dark"] .blocktower_isDark .blocktower_top {
+  background: #ffffff;
+}
+html[data-theme="dark"] .blocktower_isDark .blocktower_name {
+  color: #0f0f0f;
+}
+html[data-theme="dark"] .blocktower_isDark:hover .blocktower_face {
+  background: var(--accent);
+}
+html[data-theme="dark"] .blocktower_isDark:hover .blocktower_name {
+  color: #fff;
+}
+@media (max-width: 980px) {.blocktower_scene {
+    --L: 236px;
+    --H: 52px;
+    --D: 84px;
+    min-height: 640px;
+  }
+.blocktower_name {
+    font-size: 18px;
+  }
+.blocktower_logo {
+    width: 34px;
+    height: 34px;
+  }
+}

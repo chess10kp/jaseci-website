@@ -1,0 +1,143 @@
+/* Install methods — tabbed picker. Mirrors InstallBox's orange-border terminal
+   and copy button, but shows every supported channel instead of one command. */.installmethods_wrap {
+  margin-top: 8px;
+}
+/* ── tab bar ─────────────────────────────────── */.installmethods_tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.installmethods_tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  padding: 10px 16px;
+  border: 1px solid var(--border);
+  background: var(--background);
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+.installmethods_tab:hover {
+  color: var(--foreground);
+  border-color: var(--muted);
+}
+.installmethods_tabActive {
+  color: var(--on-accent);
+  border-color: var(--accent);
+  background: var(--accent);
+}
+.installmethods_badge {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  opacity: 0.9;
+}
+/* ── panel ───────────────────────────────────── */.installmethods_panel {
+  padding: 0;
+  background: transparent;
+}
+.installmethods_block + .installmethods_block {
+  margin-top: 16px;
+}
+.installmethods_blockLabel {
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.55;
+  margin: 0 0 6px;
+}
+.installmethods_codeBlock {
+  position: relative;
+  border: 2px solid var(--accent);
+  background: var(--background);
+  padding: 14px 52px 14px 16px;
+  overflow: hidden;
+}
+.installmethods_pre {
+  margin: 0;
+  overflow-x: auto;
+  scrollbar-width: none; /* Firefox */
+}
+.installmethods_pre::-webkit-scrollbar {
+  display: none; /* Chrome/Safari/Edge */
+}
+.installmethods_code {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.92rem;
+  line-height: 1.45;
+  color: var(--foreground);
+}
+.installmethods_line {
+  display: block;
+  white-space: pre;
+}
+.installmethods_prompt {
+  color: var(--accent);
+  margin-right: 0.55em;
+  user-select: none;
+}
+.installmethods_copy {
+  position: absolute;
+  top: 16px;
+  right: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  opacity: 0.6;
+  transition: opacity 0.15s ease, color 0.15s ease;
+}
+.installmethods_copy:hover {
+  opacity: 1;
+  color: var(--foreground);
+}
+.installmethods_copyDone {
+  opacity: 1;
+  color: var(--accent);
+}
+.installmethods_copy svg {
+  width: 28px;
+  height: 28px;
+}
+.installmethods_note {
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+  margin-top: 10px;
+}
+.installmethods_source {
+  display: inline-block;
+  margin-top: 8px;
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  color: var(--muted);
+  opacity: 0.7;
+  text-decoration: none;
+  transition: opacity 0.15s ease;
+}
+.installmethods_source:hover {
+  opacity: 1;
+  text-decoration: underline;
+}
+@media (max-width: 640px) {.installmethods_code {
+    font-size: 0.78rem;
+  }
+}

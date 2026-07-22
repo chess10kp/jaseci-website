@@ -1,0 +1,201 @@
+/* ───────────────────────────────────────────────
+   Scroll-driven abstraction trendline.
+   Base lineage (Assembly→…→Jac) draws in on mount,
+   exactly like the static trend. The Jaseci skyrocket
+   is gated entirely by --reveal (0→1), set from scroll
+   progress in the component — nothing about it animates
+   until you scroll the section into view.
+   ─────────────────────────────────────────────── */.abstractiontrendscroll_wrap {
+  --reveal: 0;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+}
+.abstractiontrendscroll_svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+  font-family: var(--font-mono);
+}
+/* ── Axes ──────────────────────────────────────────────────────────────── */.abstractiontrendscroll_axis {
+  stroke: #000;
+  stroke-width: 1;
+  opacity: 0;
+  animation: fade_abstractiontrendscroll 0.5s ease forwards;
+}
+.abstractiontrendscroll_axisLabel {
+  fill: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  opacity: 0;
+  animation: fade_abstractiontrendscroll 0.6s ease 0.2s forwards;
+}
+/* ── Vertical guides ───────────────────────────────────────────────────── */.abstractiontrendscroll_guide {
+  stroke: #000;
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+  opacity: 0;
+  animation: fadeGuide_abstractiontrendscroll 0.5s ease forwards;
+}
+/* ── Trend lines ───────────────────────────────────────────────────────── */.abstractiontrendscroll_legacy, 
+.abstractiontrendscroll_leap {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.abstractiontrendscroll_legacy {
+  stroke: var(--foreground);
+  stroke-width: 2.5;
+  animation: draw_abstractiontrendscroll 1.3s ease 0.2s forwards;
+}
+.abstractiontrendscroll_leap {
+  stroke: var(--accent);
+  stroke-width: 3.5;
+  animation: draw_abstractiontrendscroll 0.9s ease 1.2s forwards;
+}
+/* ── Nodes ─────────────────────────────────────────────────────────────── */.abstractiontrendscroll_node {
+  fill: var(--background);
+  stroke: var(--foreground);
+  stroke-width: 2;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pop_abstractiontrendscroll 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.abstractiontrendscroll_nodeAccent {
+  fill: var(--accent);
+  stroke: var(--accent);
+}
+/* ── Labels ────────────────────────────────────────────────────────────── */.abstractiontrendscroll_xlabel {
+  fill: var(--foreground);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0;
+  animation: fade_abstractiontrendscroll 0.5s ease forwards;
+}
+.abstractiontrendscroll_xlabelAccent {
+  fill: var(--accent);
+}
+.abstractiontrendscroll_annotation {
+  fill: var(--accent);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  opacity: 0;
+  animation: fade_abstractiontrendscroll 0.6s ease forwards;
+}
+/* ── The Jaseci skyrocket — driven by --reveal (no mount animation) ──────── */.abstractiontrendscroll_skyrocket {
+  fill: none;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--reveal));
+}
+.abstractiontrendscroll_jaseciGuide {
+  stroke: #8b3bff;
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+  opacity: calc(var(--reveal) * 0.3);
+}
+/* whole peak fades/scales in over the back half of the reveal */.abstractiontrendscroll_jaseci {
+  opacity: clamp(0, calc((var(--reveal) - 0.45) / 0.35), 1);
+}
+.abstractiontrendscroll_jaseciCore {
+  fill: #8b3bff;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(clamp(0.2, calc((var(--reveal) - 0.45) / 0.35), 1));
+}
+.abstractiontrendscroll_jaseciRing {
+  fill: none;
+  stroke: #8b3bff;
+  stroke-width: 1.5;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ripple_abstractiontrendscroll 2.6s ease-out infinite;
+}
+.abstractiontrendscroll_jaseciLabel {
+  fill: #8b3bff;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  opacity: clamp(0, calc((var(--reveal) - 0.7) / 0.25), 1);
+}
+.abstractiontrendscroll_jaseciSub {
+  fill: var(--muted);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: clamp(0, calc((var(--reveal) - 0.78) / 0.2), 1);
+}
+.abstractiontrendscroll_jaseciXLabel {
+  fill: #8b3bff;
+  animation: none;
+  opacity: clamp(0, calc((var(--reveal) - 0.7) / 0.25), 1);
+}
+/* ── Keyframes ─────────────────────────────────────────────────────────── */@keyframes draw_abstractiontrendscroll {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes fade_abstractiontrendscroll {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes fadeGuide_abstractiontrendscroll {
+  to {
+    opacity: 0.22;
+  }
+}
+@keyframes pop_abstractiontrendscroll {
+  from {
+    opacity: 0;
+    transform: scale(0);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes ripple_abstractiontrendscroll {
+  0% {
+    transform: scale(0.5);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+/* ── Reduced motion — final state, no draw / no ripple ──────────────────── */@media (prefers-reduced-motion: reduce) {.abstractiontrendscroll_axis, 
+  .abstractiontrendscroll_axisLabel, 
+  .abstractiontrendscroll_xlabel, 
+  .abstractiontrendscroll_annotation {
+    opacity: 1;
+    animation: none;
+  }
+.abstractiontrendscroll_guide {
+    opacity: 0.22;
+    animation: none;
+  }
+.abstractiontrendscroll_legacy, 
+  .abstractiontrendscroll_leap {
+    stroke-dashoffset: 0;
+    animation: none;
+  }
+.abstractiontrendscroll_node {
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
+.abstractiontrendscroll_jaseciRing {
+    animation: none;
+    opacity: 0.3;
+  }
+}

@@ -227,8 +227,10 @@
 
 .body {
   font-size: 20px;
+  font-weight: 400;
   max-width: 720px;
-  line-height: 1.55;
+  line-height: 1.65;
+  color: var(--foreground);
 }
 
 /* Running body copy / paragraphs use the body face (Mr Eaves XL — see
@@ -459,7 +461,7 @@
 
 .heroHeadline {
   font-size: clamp(26px, 3.4vw, 44px);
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.22;
   letter-spacing: -0.025em;
   margin-bottom: 18px;
@@ -467,9 +469,9 @@
 
 .heroLede {
   font-size: 20px;
-  line-height: 1.5;
-  font-weight: 500;
-  color: var(--ink-soft);
+  line-height: 1.65;
+  font-weight: 400;
+  color: var(--foreground);
   max-width: 640px;
 }
 
@@ -487,10 +489,10 @@
 .heroPoints li {
   position: relative;
   padding-left: 22px;
-  font-size: 16px;
-  line-height: 1.45;
+  font-size: 17px;
+  line-height: 1.6;
   font-weight: 400;
-  color: var(--ink-soft);
+  color: var(--foreground);
 }
 
 .heroPoints li::before {
@@ -540,8 +542,9 @@
 .bridgeBody {
   font-family: var(--font-body);
   font-size: 19px;
-  line-height: 1.6;
-  color: var(--ink-soft);
+  font-weight: 400;
+  line-height: 1.65;
+  color: var(--foreground);
   max-width: 540px;
 }
 
@@ -1519,9 +1522,10 @@
 }
 
 .projectCardDesc {
-  font-size: 14px;
-  line-height: 1.45;
-  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.55;
+  font-weight: 400;
+  color: var(--ink-soft);
   transition: color 0.15s ease;
 }
 
@@ -1529,11 +1533,14 @@
   color: rgba(255, 255, 255, 0.78);
 }
 
-/* Media cards (FPS, Todo, Black Hole, Research Agent) — preview gif plays on hover */
+/* Media cards — preview plays on hover */
 .projectCardFps,
 .projectCardTodo,
 .projectCardBlackhole,
-.projectCardNetwork {
+.projectCardNetwork,
+.projectCardAi,
+.projectCardLittlex,
+.projectCardNative {
   position: relative;
   overflow: hidden;
 }
@@ -1542,13 +1549,17 @@
 .projectCardFps > div,
 .projectCardTodo > div,
 .projectCardBlackhole > div,
-.projectCardNetwork > div {
+.projectCardNetwork > div,
+.projectCardAi > div,
+.projectCardLittlex > div,
+.projectCardNative > div {
   position: relative;
   z-index: 2;
 }
 
 .fpsMedia,
-.todoMedia {
+.todoMedia,
+.nativeMedia {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -1560,11 +1571,27 @@
   transition: opacity 0.3s ease;
 }
 
+.littlexMedia {
+  position: absolute;
+  inset: 0;
+  width: 55%;
+  height: auto;
+  margin: auto;
+  object-fit: contain;
+  opacity: 0;
+  z-index: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
 /* dark scrim under the text so the title stays legible over the gif */
 .projectCardFps::after,
 .projectCardTodo::after,
 .projectCardBlackhole::after,
-.projectCardNetwork::after {
+.projectCardNetwork::after,
+.projectCardAi::after,
+.projectCardLittlex::after,
+.projectCardNative::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -1583,7 +1610,11 @@
 .projectCardFps:hover .fpsMedia,
 .projectCardFps:hover::after,
 .projectCardTodo:hover .todoMedia,
-.projectCardTodo:hover::after {
+.projectCardTodo:hover::after,
+.projectCardLittlex:hover .littlexMedia,
+.projectCardLittlex:hover::after,
+.projectCardNative:hover .nativeMedia,
+.projectCardNative:hover::after {
   opacity: 1;
 }
 
@@ -1591,7 +1622,10 @@
 .projectCardFps:hover .projectCardDesc,
 .projectCardTodo:hover .projectCardDesc,
 .projectCardBlackhole:hover .projectCardDesc,
-.projectCardNetwork:hover .projectCardDesc {
+.projectCardNetwork:hover .projectCardDesc,
+.projectCardAi:hover .projectCardDesc,
+.projectCardLittlex:hover .projectCardDesc,
+.projectCardNative:hover .projectCardDesc {
   opacity: 0;
   transition: opacity 0.2s ease;
 }
@@ -1615,9 +1649,9 @@
   opacity: 1;
 }
 
-/* the research-agent card gets the same treatment: a live three.js neural
-   network fills the card on hover instead of the gif */
-.projectCardNetwork > .networkCanvas {
+/* neural-network canvas cards — live three.js fill on hover */
+.projectCardNetwork > .networkCanvas,
+.projectCardAi > .networkCanvas {
   position: absolute;
   inset: 0;
   z-index: 0;
@@ -1626,7 +1660,9 @@
   transition: opacity 0.3s ease;
 }
 .projectCardNetwork:hover > .networkCanvas,
-.projectCardNetwork:hover::after {
+.projectCardNetwork:hover::after,
+.projectCardAi:hover > .networkCanvas,
+.projectCardAi:hover::after {
   opacity: 1;
 }
 
@@ -1830,7 +1866,7 @@ re-declaring the dark palette flips the background and every descendant
   --foreground: #ededed;
   --border: #ededed;
   --muted: #a3a3a3;
-  --ink-soft: #d2d2d2;
+  --ink-soft: #e6e6e6;
   --grey-3: #565656;
   --grey-4: #333333;
   --hairline-faint: rgba(255, 255, 255, 0.22);
@@ -1848,7 +1884,7 @@ re-declaring the dark palette flips the background and every descendant
   font-family: var(--font-mono);
   font-size: 13px;
   line-height: 1.6;
-  color: var(--muted);
+  color: var(--ink-soft);
   text-align: center;
 }
 

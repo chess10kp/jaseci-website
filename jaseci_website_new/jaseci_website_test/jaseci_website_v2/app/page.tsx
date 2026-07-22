@@ -9,7 +9,6 @@ import OspBox from "./components/OspBox";
 import CapabilityPanels from "./components/CapabilityPanels";
 import WhyJac from "./components/WhyJac";
 import UseCases from "./components/UseCases";
-import BlackHole from "./components/BlackHole";
 import NeuralNetwork from "./components/NeuralNetwork";
 
 export default function Home() {
@@ -28,7 +27,7 @@ export default function Home() {
               One application model across client, server, and your data.
             </h1>
             <p className={`${styles.heroLede}`}>
-              Jac is a modern programming langauge makes persistence, APIs, the frontend, and AI capabilities language features, not frameworks you assemble.
+              Jac is a graph native programming langauge makes persistence, APIs, the frontend, and AI capabilities language features, not frameworks you assemble.
             </p>
             <ul className={styles.heroPoints}>
               <li>Fast development with static type checking everywhere</li>
@@ -75,120 +74,126 @@ export default function Home() {
         <div className={styles.projectsLayout}>
           <div className={styles.projectsIntro}>
             <h2 className={`${styles.h2} ${styles.whyHeading}`}>
-              Built with Jac
+              Examples
             </h2>
             <p className={styles.body}>
-              Real applications written in the same language that runs their data,
-              APIs, and UI.
+              Live demos from{" "}
+              <a
+                href="https://github.com/jaseci-labs/this_is_jac"
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.accent}
+              >
+                This is Jac
+              </a>
+              — fullstack, native, WASM, and graph-native, all in one codebase.
             </p>
           </div>
 
           <div className={styles.projectsShowcase}>
             <div className={styles.projectsCards}>
               <a
-                className={`${styles.projectCard} ${styles.projectCardTodo}`}
-                href="https://github.com/jaseci-labs/jacpacks/tree/main/multi-user-todo-app"
+                className={`${styles.projectCard} ${styles.projectCardLittlex}`}
+                href="https://github.com/jaseci-labs/this_is_jac/tree/main/littlex"
                 target="_blank"
                 rel="noopener noreferrer"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/todo.gif"
+                  src="/littlex-logo.svg"
                   alt=""
                   aria-hidden="true"
                   loading="lazy"
-                  className={styles.todoMedia}
+                  className={styles.littlexMedia}
                 />
                 <div className={styles.projectCardTop}>
-                  <span className={styles.projectCardMeta}>Built in Jac</span>
+                  <span className={styles.projectCardMeta}>One component</span>
                   <span className={styles.projectCardArrow} aria-hidden="true">
                     ↗
                   </span>
                 </div>
                 <div>
-                  <div className={styles.projectCardTitle}>Todo App</div>
+                  <div className={styles.projectCardTitle}>littleX</div>
                   <p className={styles.projectCardDesc}>
-                    A full-stack to-do app — auth, database, and live sync, the
-                    whole thing in a single Jac file.
+                    A full social app — auth, feed, follows, channels, and
+                    profiles — embedded as a single &lt;LittleX/&gt; component.
                   </p>
                 </div>
               </a>
 
               <a
-                className={`${styles.projectCard} ${styles.projectCardFps}`}
-                href="https://github.com/jaseci-labs/jac-fps"
+                className={`${styles.projectCard} ${styles.projectCardNative}`}
+                href="https://github.com/jaseci-labs/this_is_jac/tree/main/raylib_shooter"
                 target="_blank"
                 rel="noopener noreferrer"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/fps.gif"
+                  src="/shooter_jac.png"
                   alt=""
                   aria-hidden="true"
                   loading="lazy"
-                  className={styles.fpsMedia}
+                  className={styles.nativeMedia}
                 />
                 <div className={styles.projectCardTop}>
                   <span className={styles.projectCardMeta}>
-                    Built in a weekend
+                    jac nacompile
                   </span>
                   <span className={styles.projectCardArrow} aria-hidden="true">
                     ↗
                   </span>
                 </div>
                 <div>
-                  <div className={styles.projectCardTitle}>FPS Game</div>
+                  <div className={styles.projectCardTitle}>Native Shooter</div>
                   <p className={styles.projectCardDesc}>
-                    A browser first-person shooter with enemy agents that adapt
-                    to the way you play.
+                    A raylib FPS compiled to machine code with a pure-Python
+                    linker — benchmarked head-to-head against Zig.
                   </p>
                 </div>
               </a>
 
               <a
-                className={`${styles.projectCard} ${styles.projectCardBlackhole}`}
-                href="https://github.com/jaseci-labs/jac-blackhole"
+                className={`${styles.projectCard} ${styles.projectCardAi}`}
+                href="https://github.com/jaseci-labs/this_is_jac/blob/main/components/ByllmSection.jac"
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <BlackHole className={styles.blackholeCanvas} />
+                <NeuralNetwork className={styles.networkCanvas} />
                 <div className={styles.projectCardTop}>
-                  <span className={styles.projectCardMeta}>Built in 4 Days</span>
+                  <span className={styles.projectCardMeta}>by llm()</span>
                   <span className={styles.projectCardArrow} aria-hidden="true">
                     ↗
                   </span>
                 </div>
                 <div>
-                  <div className={styles.projectCardTitle}>
-                    Black Hole Simulation
-                  </div>
+                  <div className={styles.projectCardTitle}>AI Ticket Triage</div>
                   <p className={styles.projectCardDesc}>
-                    A real-time gravitational-lensing black hole, ray-marched
-                    live in the browser.
+                    Write a typed signature and delegate the body to an LLM —
+                    it returns validated objects, not loose text.
                   </p>
                 </div>
               </a>
 
               <a
                 className={`${styles.projectCard} ${styles.projectCardNetwork}`}
-                href="https://github.com/jaseci-labs/jac-research-agent"
+                href="https://github.com/jaseci-labs/this_is_jac/blob/main/guestbook.jac"
                 target="_blank"
                 rel="noopener noreferrer"
               >
                 <NeuralNetwork className={styles.networkCanvas} />
                 <div className={styles.projectCardTop}>
-                  <span className={styles.projectCardMeta}>Built solo</span>
+                  <span className={styles.projectCardMeta}>Live graph</span>
                   <span className={styles.projectCardArrow} aria-hidden="true">
                     ↗
                   </span>
                 </div>
                 <div>
                   <div className={styles.projectCardTitle}>
-                    Autonomous Research Agent
+                    Guestbook &amp; Graph
                   </div>
                   <p className={styles.projectCardDesc}>
-                    A multi-agent researcher that reads the web, fact-checks
-                    itself, and writes the report.
+                    A persistent guestbook backed by walkers on a real graph —
+                    sign it, then watch explore_graph traverse every node live.
                   </p>
                 </div>
               </a>
@@ -196,15 +201,15 @@ export default function Home() {
 
             <a
               className={styles.jacpacksBanner}
-              href="https://github.com/jaseci-labs/jacpacks/tree/main"
+              href="https://github.com/jaseci-labs/this_is_jac"
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="See more JacPacks"
+              aria-label="Explore This is Jac"
             >
               <div className={styles.jacpacksTrack} aria-hidden="true">
                 {Array.from({ length: 8 }, (_, i) => (
                   <span className={styles.jacpacksPhrase} key={i}>
-                    See more JacPacks →
+                    Explore This is Jac →
                   </span>
                 ))}
               </div>

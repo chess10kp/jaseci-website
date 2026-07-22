@@ -1,0 +1,325 @@
+/* ───────────────────────────────────────────────
+   Abstraction trendline — draw-in animation.
+   The frame, the two trend paths and the dimension
+   rule use pathLength="1", so the dash trick draws
+   them regardless of real length. Nodes, labels,
+   gridlines and eras stagger in via animation-delay
+   set per index in the component; the header, frame,
+   ticks, hatches, legend, guide, annotation
+   and dimension line carry fixed delays here. Tiers:
+   primary milestones read crisp, the flat languages
+   recede (muted), Jac pops.
+   ─────────────────────────────────────────────── */.abstractiontrend_wrap {
+  width: 100%;
+  /* sized to fill the hero's visual column at full width; only binds when
+     the grid stacks single-column (≤900px) */
+  max-width: 680px;
+  margin: 0 auto;
+}
+.abstractiontrend_svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+  font-family: var(--font-mono);
+}
+/* ── Header row — site-standard mono eyebrow, real pixels (not SVG-scaled) ── */.abstractiontrend_figHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  margin-bottom: 12px;
+  font-family: var(--font-mono);
+  opacity: 0;
+  animation: fade_abstractiontrend 0.6s ease 0.1s forwards;
+}
+.abstractiontrend_figTitle {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--foreground);
+}
+/* ── Plot frame + axis ticks ───────────────────────────────────────────── */.abstractiontrend_frame {
+  fill: none;
+  stroke: var(--foreground);
+  stroke-width: 1;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw_abstractiontrend 0.9s ease 0s forwards;
+}
+.abstractiontrend_tick {
+  stroke: var(--foreground);
+  stroke-width: 1;
+  opacity: 0;
+  animation: fadeHalf_abstractiontrend 0.5s ease 0.35s forwards;
+}
+.abstractiontrend_tickAccent {
+  stroke: var(--accent);
+  stroke-width: 1;
+  opacity: 0;
+  animation: fadeHalf_abstractiontrend 0.5s ease 2.05s forwards;
+}
+/* ── Tier gridlines + level names ──────────────────────────────────────── */.abstractiontrend_gridline, 
+.abstractiontrend_gridlineAccent {
+  stroke-width: 1;
+  stroke-dasharray: 1 6;
+  stroke-linecap: round;
+  opacity: 0;
+}
+.abstractiontrend_gridline {
+  stroke: var(--foreground);
+  animation: fadeFaint_abstractiontrend 0.6s ease forwards;
+}
+.abstractiontrend_gridlineAccent {
+  stroke: var(--accent);
+  animation: fadeSoft_abstractiontrend 0.6s ease forwards;
+}
+.abstractiontrend_levelLabel {
+  fill: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  opacity: 0;
+  animation: fade_abstractiontrend 0.5s ease forwards;
+}
+.abstractiontrend_levelLabelAccent {
+  fill: var(--accent);
+  font-weight: 700;
+}
+/* ── Hatched areas under the trend ─────────────────────────────────────── */.abstractiontrend_hatchLine {
+  stroke: var(--foreground);
+  stroke-width: 1;
+}
+.abstractiontrend_hatchLineAccent {
+  stroke: var(--accent);
+  stroke-width: 1;
+}
+.abstractiontrend_hatchLegacy {
+  opacity: 0;
+  animation: fadeHatchFg_abstractiontrend 0.8s ease 1.35s forwards;
+}
+.abstractiontrend_hatchLeap {
+  opacity: 0;
+  animation: fadeHatchAccent_abstractiontrend 0.8s ease 1.95s forwards;
+}
+/* ── Single faint guide grounding the leap ─────────────────────────────── */.abstractiontrend_guide {
+  stroke: var(--foreground);
+  stroke-width: 1;
+  stroke-dasharray: 2 6;
+  opacity: 0;
+  animation: fadeFaint_abstractiontrend 0.6s ease 1.6s forwards;
+}
+/* ── Trend lines ───────────────────────────────────────────────────────── */.abstractiontrend_legacy, 
+.abstractiontrend_leap {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.abstractiontrend_legacy {
+  stroke: var(--foreground);
+  stroke-width: 2.5;
+  animation: draw_abstractiontrend 1.2s ease 0.2s forwards;
+}
+.abstractiontrend_leap {
+  stroke: var(--accent);
+  stroke-width: 3.5;
+  animation: draw_abstractiontrend 0.8s ease 1.15s forwards;
+}
+/* ── Nodes ─────────────────────────────────────────────────────────────── */.abstractiontrend_node {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pop_abstractiontrend 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.abstractiontrend_nodePrimary {
+  fill: var(--background);
+  stroke: var(--foreground);
+  stroke-width: 2;
+}
+.abstractiontrend_nodeMuted {
+  fill: var(--muted);
+  stroke: none;
+}
+.abstractiontrend_nodeAccent {
+  fill: var(--accent);
+  stroke: var(--accent);
+  stroke-width: 2;
+  /* the money node lands with a slight overshoot */
+  animation-name: popAccent_abstractiontrend;
+}
+/* ── Labels ────────────────────────────────────────────────────────────── */.abstractiontrend_xlabel {
+  opacity: 0;
+  text-transform: uppercase;
+  animation: fade_abstractiontrend 0.5s ease forwards;
+}
+.abstractiontrend_xlabelPrimary {
+  fill: var(--foreground);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.abstractiontrend_xlabelMuted {
+  fill: var(--muted);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+.abstractiontrend_xlabelAccent {
+  fill: var(--accent);
+  font-size: 15.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+/* era of each generation — kept lowercase so "1940s" reads right */.abstractiontrend_eraLabel {
+  fill: var(--muted);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  opacity: 0;
+  animation: fade_abstractiontrend 0.5s ease forwards;
+}
+.abstractiontrend_eraLabelAccent {
+  fill: var(--accent);
+  font-weight: 700;
+}
+.abstractiontrend_annotation {
+  fill: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  opacity: 0;
+  animation: fade_abstractiontrend 0.6s ease 2.25s forwards;
+}
+/* ── Dimension line — "≈ 50 years" ─────────────────────────────────────── */.abstractiontrend_dimension {
+  opacity: 0;
+  animation: fade_abstractiontrend 0.7s ease 2.5s forwards;
+}
+.abstractiontrend_dimLine {
+  stroke: var(--muted);
+  stroke-width: 1;
+}
+/* the rule draws left → right, like the years passing */.abstractiontrend_dimRule {
+  stroke: var(--muted);
+  stroke-width: 1;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw_abstractiontrend 0.8s ease 2.55s forwards;
+}
+/* the far tick lands as the rule reaches it */.abstractiontrend_dimLineEnd {
+  opacity: 0;
+  animation: fade_abstractiontrend 0.3s ease 3.25s forwards;
+}
+.abstractiontrend_dimText {
+  fill: var(--muted);
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+}
+/* ── Keyframes ─────────────────────────────────────────────────────────── */@keyframes draw_abstractiontrend {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes fade_abstractiontrend {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes fadeFaint_abstractiontrend {
+  to {
+    opacity: 0.16;
+  }
+}
+@keyframes fadeSoft_abstractiontrend {
+  to {
+    opacity: 0.35;
+  }
+}
+@keyframes fadeHalf_abstractiontrend {
+  to {
+    opacity: 0.55;
+  }
+}
+@keyframes fadeHatchFg_abstractiontrend {
+  to {
+    opacity: 0.07;
+  }
+}
+@keyframes fadeHatchAccent_abstractiontrend {
+  to {
+    opacity: 0.16;
+  }
+}
+@keyframes pop_abstractiontrend {
+  from {
+    opacity: 0;
+    transform: scale(0);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes popAccent_abstractiontrend {
+  0% {
+    opacity: 0;
+    transform: scale(0);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.22);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+/* ── Respect reduced motion — render the final state, no draw ───────────── */@media (prefers-reduced-motion: reduce) {.abstractiontrend_guide {
+    opacity: 0.16;
+    animation: none;
+  }
+.abstractiontrend_gridline {
+    opacity: 0.16;
+    animation: none;
+  }
+.abstractiontrend_gridlineAccent {
+    opacity: 0.35;
+    animation: none;
+  }
+.abstractiontrend_tick, 
+  .abstractiontrend_tickAccent {
+    opacity: 0.55;
+    animation: none;
+  }
+.abstractiontrend_hatchLegacy {
+    opacity: 0.07;
+    animation: none;
+  }
+.abstractiontrend_hatchLeap {
+    opacity: 0.16;
+    animation: none;
+  }
+.abstractiontrend_figHead, 
+  .abstractiontrend_levelLabel, 
+  .abstractiontrend_xlabel, 
+  .abstractiontrend_eraLabel, 
+  .abstractiontrend_annotation, 
+  .abstractiontrend_dimension, 
+  .abstractiontrend_dimLineEnd {
+    opacity: 1;
+    animation: none;
+  }
+.abstractiontrend_frame, 
+  .abstractiontrend_legacy, 
+  .abstractiontrend_leap, 
+  .abstractiontrend_dimRule {
+    stroke-dashoffset: 0;
+    animation: none;
+  }
+.abstractiontrend_node {
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
+}

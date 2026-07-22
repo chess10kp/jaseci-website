@@ -1,0 +1,199 @@
+/* Evolution story — horizontal step cards.
+   A row of numbered cards (01→04), one per beat of the
+   "developers needed Jaseci" narrative. Each card shows
+   only its main point; on hover/focus that card grows
+   sideways and the other three SHRINK to make room (no
+   overlap), and the fuller answer wipes in to the right
+   of the headline. Card height is fixed and overflow is
+   clipped, so shrunk headlines simply wrap rather than
+   reflowing the row. Hairline B&W border that fills
+   orange on open, matching the manifesto + project cards. */.evolutioncards_grid {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.evolutioncards_card {
+  position: relative;
+  flex: 1 1 0; /* equal widths by default */
+  min-width: 0; /* allow the non-open cards to shrink */
+  height: 196px; /* fixed → the row never changes height */
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 22px 20px;
+  border: 1px solid #000;
+  background: var(--background);
+  overflow: hidden; /* clip the answer + any wrapped headline overflow */
+  outline: none;
+  transition: flex-grow 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.18s ease, border-color 0.18s ease;
+}
+/* wider — hover/focus preview OR the click-frozen [data-open] pin. Width and
+   the revealed answer only; the orange fill is a separate rule (next) so a
+   frozen card stays white until an actual mouse hover. */.evolutioncards_card:hover, 
+.evolutioncards_card:focus-visible, 
+.evolutioncards_card[data-open="true"] {
+  flex-grow: 3.1;
+}
+/* orange fill — hover/focus ONLY, never the frozen pin */.evolutioncards_card:hover, 
+.evolutioncards_card:focus-visible {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+/* step number — the left-to-right progression marker */.evolutioncards_step {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  transition: color 0.18s ease;
+}
+.evolutioncards_card:hover .evolutioncards_step, 
+.evolutioncards_card:focus-visible .evolutioncards_step {
+  color: #fff;
+}
+/* headline (main point) flexes with the card; answer wipes in on the right */.evolutioncards_inner {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 0fr; /* answer collapsed */
+  align-items: start;
+  min-height: 0;
+  transition: grid-template-columns 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.evolutioncards_card:hover .evolutioncards_inner, 
+.evolutioncards_card:focus-visible .evolutioncards_inner, 
+.evolutioncards_card[data-open="true"] .evolutioncards_inner {
+  grid-template-columns: 1fr 1.6fr; /* answer revealed */
+}
+.evolutioncards_headline {
+  min-width: 0;
+  font-family: var(--font-sans);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.28;
+  letter-spacing: -0.01em;
+  color: var(--foreground);
+  margin: 0;
+  transition: color 0.18s ease;
+}
+.evolutioncards_card:hover .evolutioncards_headline, 
+.evolutioncards_card:focus-visible .evolutioncards_headline {
+  color: #fff;
+}
+.evolutioncards_bodyWrap {
+  overflow: hidden;
+  min-width: 0;
+}
+.evolutioncards_body {
+  width: 17rem; /* fixed → clean horizontal wipe, no reflow */
+  margin: 0;
+  padding-left: 18px;
+  border-left: 1px solid rgba(0, 0, 0, 0.15);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.5;
+  color: #333; /* dark on a frozen (white) card... */
+}
+/* ...flips white once the card fills orange on hover/focus */.evolutioncards_card:hover .evolutioncards_body, 
+.evolutioncards_card:focus-visible .evolutioncards_body {
+  color: #fff;
+  border-left-color: rgba(255, 255, 255, 0.5);
+}
+/* +/− affordance, echoing the manifesto accordion's expand button */.evolutioncards_icon {
+  position: absolute;
+  top: 20px;
+  right: 18px;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  background: transparent;
+  border: 1px solid #000;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: background 0.18s ease, border-color 0.18s ease;
+  z-index: 2;
+}
+.evolutioncards_icon::before, 
+.evolutioncards_icon::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  background: #000;
+  transform: translate(-50%, -50%);
+  transition: transform 0.25s ease, background 0.18s ease;
+}
+.evolutioncards_icon::before {
+  width: 10px;
+  height: 2px;
+}
+.evolutioncards_icon::after {
+  width: 2px;
+  height: 10px;
+}
+.evolutioncards_card:hover .evolutioncards_icon, 
+.evolutioncards_card:focus-visible .evolutioncards_icon {
+  border-color: #fff;
+}
+.evolutioncards_card:hover .evolutioncards_icon::before, 
+.evolutioncards_card:hover .evolutioncards_icon::after, 
+.evolutioncards_card:focus-visible .evolutioncards_icon::before, 
+.evolutioncards_card:focus-visible .evolutioncards_icon::after {
+  background: #fff;
+}
+/* the − (open) marker persists while frozen; only its COLOR is hover-driven */.evolutioncards_card:hover .evolutioncards_icon::after, 
+.evolutioncards_card:focus-visible .evolutioncards_icon::after, 
+.evolutioncards_card[data-open="true"] .evolutioncards_icon::after {
+  transform: translate(-50%, -50%) scaleY(0); /* + → − */
+}
+/* frozen (clicked) + hovered away → filled black box with a white − mark,
+   echoing the manifesto accordion's active/open icon */.evolutioncards_card[data-open="true"]:not(:hover):not(:focus-visible) .evolutioncards_icon {
+  background: #000;
+  border-color: #000;
+}
+.evolutioncards_card[data-open="true"]:not(:hover):not(:focus-visible) .evolutioncards_icon::before, 
+.evolutioncards_card[data-open="true"]:not(:hover):not(:focus-visible) .evolutioncards_icon::after {
+  background: #fff;
+}
+/* ── stacked / always-open below the desktop row ───────────────────────────
+   the horizontal accordion needs width, so on narrow screens the cards stack
+   and show the answer beneath the headline at all times (no hover on touch). */@media (max-width: 760px) {.evolutioncards_grid {
+    flex-direction: column;
+  }
+.evolutioncards_card {
+    height: auto;
+    flex: none;
+    overflow: visible;
+  }
+.evolutioncards_inner, 
+  .evolutioncards_card:hover .evolutioncards_inner, 
+  .evolutioncards_card:focus-visible .evolutioncards_inner, 
+  .evolutioncards_card[data-open="true"] .evolutioncards_inner {
+    grid-template-columns: 1fr; /* stack headline over answer */
+  }
+/* the +/− freeze control is a desktop-row affordance; on the stacked
+     mobile layout every card is already open, so hide it */.evolutioncards_icon {
+    display: none;
+  }
+.evolutioncards_bodyWrap {
+    overflow: visible;
+  }
+.evolutioncards_body {
+    width: auto;
+    padding: 14px 0 0;
+    border-left: none;
+    border-top: 1px solid rgba(0, 0, 0, 0.15);
+    color: #333;
+  }
+}
+@media (prefers-reduced-motion: reduce) {.evolutioncards_card, 
+  .evolutioncards_inner, 
+  .evolutioncards_icon::before, 
+  .evolutioncards_icon::after {
+    transition: none;
+  }
+}

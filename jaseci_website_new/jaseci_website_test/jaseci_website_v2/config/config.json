@@ -1,0 +1,10 @@
+{
+  "settings": {
+    "pagination": 7,
+    "summary_length": 200,
+    "blog_folder": "posts"
+  },
+  "params": {
+    "contact_form_action": "#"
+  }
+}

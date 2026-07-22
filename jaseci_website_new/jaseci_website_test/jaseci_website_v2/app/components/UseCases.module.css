@@ -94,7 +94,8 @@
 }
 
 .railOn .railLabel {
-  color: var(--foreground);
+  color: black;
+  font-weight: 700;
 }
 
 /* ── scroll steps ───────────────────────────────────────────────────────── */
@@ -121,7 +122,7 @@
   scroll-margin-top: 96px;
   border-bottom: 1px solid var(--border);
   font-weight: 400;
-  opacity: 0.38;
+  opacity: 0.52;
   transition: opacity 0.45s ease;
 }
 
@@ -148,8 +149,9 @@
 .panelBlurb {
   font-family: var(--font-body);
   font-size: 18px;
-  line-height: 1.55;
-  color: var(--muted);
+  font-weight: 400;
+  line-height: 1.65;
+  color: var(--ink-soft);
   margin: 0;
 }
 

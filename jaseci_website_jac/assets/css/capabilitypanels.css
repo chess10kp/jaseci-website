@@ -1,0 +1,253 @@
+/* The payoff box: copy left, the unified walker + what it yields on the right. */.capabilitypanels_box {
+  display: grid;
+  grid-template-columns: 0.92fr 1.08fr;
+  gap: 56px;
+  align-items: start;
+  border-top: 1px solid var(--border);
+  padding-top: 48px;
+}
+.capabilitypanels_copy {
+  min-width: 0;
+}
+.capabilitypanels_eyebrowRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 12px 20px;
+  margin-bottom: 16px;
+}
+.capabilitypanels_eyebrow {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--accent);
+}
+.capabilitypanels_headline {
+  font-family: var(--font-mono);
+  font-size: clamp(24px, 3vw, 34px);
+  font-weight: 800;
+  line-height: 1.14;
+  letter-spacing: -0.03em;
+  margin: 0 0 24px;
+  max-width: 18ch;
+}
+.capabilitypanels_body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.65;
+  color: var(--foreground);
+  max-width: 44ch;
+}
+.capabilitypanels_body + .capabilitypanels_body {
+  margin-top: 18px;
+}
+.capabilitypanels_kwInline {
+  font-family: var(--font-mono);
+  color: var(--accent);
+  font-weight: 600;
+}
+.capabilitypanels_inlineCode {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  color: var(--foreground);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  padding: 1px 5px;
+  border-radius: 3px;
+}
+/* ── right column ──────────────────────────────────────────────────────── */.capabilitypanels_visual {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+/* ── code window ───────────────────────────────────────────────────────── */.capabilitypanels_win {
+  border: 1px solid var(--border);
+  background: var(--background);
+  overflow: hidden;
+}
+.capabilitypanels_chrome {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 36px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--border);
+  background-image: repeating-linear-gradient(
+    45deg,
+    var(--hatch) 0,
+    var(--hatch) 1px,
+    transparent 1px,
+    transparent 9px
+  );
+}
+.capabilitypanels_lights {
+  display: flex;
+  gap: 6px;
+}
+.capabilitypanels_light {
+  display: block;
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--border);
+  background: transparent;
+}
+.capabilitypanels_light:first-child {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.capabilitypanels_title {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.capabilitypanels_code {
+  margin: 0;
+  padding: 14px 0;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+.capabilitypanels_ln {
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  gap: 0;
+  padding: 0 16px 0 0;
+}
+.capabilitypanels_lnNum {
+  text-align: right;
+  padding-right: 12px;
+  color: var(--grey-3);
+  user-select: none;
+}
+.capabilitypanels_lnText {
+  white-space: pre;
+  overflow-x: auto;
+}
+.capabilitypanels_kw {
+  color: var(--accent);
+  font-weight: 600;
+}
+.capabilitypanels_str {
+  color: var(--ink-soft);
+}
+.capabilitypanels_com {
+  color: var(--grey-2);
+  font-style: italic;
+}
+.capabilitypanels_tag {
+  color: var(--foreground);
+  font-weight: 600;
+}
+/* ── pipeline diagram ────────────────────────────────────────────────────
+   One file, three yields. An orange rail with a pulse flowing through the
+   stages makes the unification visible at a glance. */.capabilitypanels_diagram {
+  font-family: var(--font-mono);
+}
+.capabilitypanels_pipe {
+  position: relative;
+  padding-left: 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.capabilitypanels_pipe::before {
+  content: "";
+  position: absolute;
+  left: 11px;
+  top: 12px;
+  bottom: 12px;
+  width: 2px;
+  background: var(--accent);
+  opacity: 0.28;
+}
+.capabilitypanels_pipe::after {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 6px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 9px var(--accent);
+  animation: pipeFlow_capabilitypanels 3.6s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+@keyframes pipeFlow_capabilitypanels {
+  0% {
+    top: 6px;
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    top: calc(100% - 16px);
+    opacity: 0;
+  }
+}
+.capabilitypanels_stage {
+  position: relative;
+}
+.capabilitypanels_stage::before {
+  content: "";
+  position: absolute;
+  left: -19px;
+  top: 20px;
+  width: 15px;
+  height: 2px;
+  background: var(--accent);
+  opacity: 0.5;
+}
+.capabilitypanels_card {
+  border: 1px solid var(--border);
+  background: var(--background);
+  padding: 12px 14px;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.capabilitypanels_cardAccent {
+  border-color: var(--accent);
+}
+.capabilitypanels_lbl {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 5px;
+}
+.capabilitypanels_code2 {
+  font-family: var(--font-mono);
+  word-break: break-word;
+}
+.capabilitypanels_meta {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+  margin-top: 4px;
+}
+@media (prefers-reduced-motion: reduce) {.capabilitypanels_pipe::after {
+    animation: none;
+    display: none;
+  }
+}
+@media (max-width: 900px) {.capabilitypanels_box {
+    grid-template-columns: 1fr;
+    gap: 32px;
+    padding-top: 0;
+    border-top: none;
+  }
+.capabilitypanels_headline {
+    max-width: none;
+  }
+}

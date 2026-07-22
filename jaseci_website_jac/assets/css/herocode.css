@@ -1,0 +1,96 @@
+/* Hero code — copyable Jac source block. Mirrors the hero
+   InstallBox: orange border, mono, copy top-right. The
+   "other half" of the hero grid. */.herocode_box {
+  width: 100%;
+  max-width: 680px;
+  min-width: 0;
+  /* stretch to the hero column's full height */
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.herocode_filename {
+  display: block;
+  margin-top: 8px;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  color: var(--muted);
+  opacity: 0.7;
+}
+.herocode_codeBlock {
+  position: relative;
+  border: 2px solid var(--accent);
+  background: var(--background);
+  padding: 18px 56px 18px 20px;
+  min-width: 0;
+  overflow: hidden;
+  /* grow to fill the hero column height (filename sits beneath) */
+  flex: 1;
+}
+.herocode_pre {
+  margin: 0;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;       /* Firefox */
+  -ms-overflow-style: none;   /* IE/Edge legacy */
+}
+.herocode_pre::-webkit-scrollbar {
+  display: none;               /* Chrome/Safari/Edge */
+}
+.herocode_code {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.92rem;
+  line-height: 1.45;
+  color: var(--foreground);
+}
+.herocode_line {
+  display: block;
+  white-space: pre;
+}
+/* token palette — mirrors CodeCompare's syntax inks */.herocode_kw {
+  color: var(--accent);
+  font-weight: 500;
+}
+.herocode_str {
+  color: var(--muted);
+}
+.herocode_com {
+  color: var(--grey-2);
+}
+.herocode_copy {
+  position: absolute;
+  top: 16px;
+  right: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  opacity: 0.6;
+  transition: opacity 0.15s ease, color 0.15s ease;
+}
+.herocode_copy:hover {
+  opacity: 1;
+  color: var(--foreground);
+}
+.herocode_copyDone {
+  opacity: 1;
+  color: var(--accent);
+}
+.herocode_copy svg {
+  width: 28px;
+  height: 28px;
+}
+@media (max-width: 640px) {.herocode_code {
+    font-size: 0.78rem;
+  }
+}

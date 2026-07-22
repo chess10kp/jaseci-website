@@ -44,8 +44,9 @@
   margin: 0;
   font-family: var(--font-body);
   font-size: 17px;
-  line-height: 1.6;
-  color: var(--ink-soft);
+  font-weight: 400;
+  line-height: 1.65;
+  color: var(--foreground);
   max-width: 44ch;
 }
 

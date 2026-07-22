@@ -58,8 +58,10 @@
 .body {
   font-family: var(--font-body);
   font-size: 20px;
-  line-height: 1.6;
+  font-weight: 400;
+  line-height: 1.65;
   max-width: 46ch;
+  color: var(--foreground);
 }
 
 .body + .body {

@@ -10,7 +10,13 @@
   /* derived shades — every hardcoded ink in the modules maps onto one of
      these, so the whole page flips to dark by swapping this block */
   --on-accent: #ffffff; /* text sitting on an orange fill — both themes */
-  --ink-soft: #d2d2d2; /* strong body copy, one step off full ink */
+  --ink-soft: #e6e6e6; /* strong body copy, one step off full ink */
+  /* shared prose rhythm — body copy modules can reference these */
+  --prose-size: 18px;
+  --prose-line: 1.65;
+  --prose-weight: 400;
+  --prose-color: var(--foreground);
+  --prose-measure: 65ch;
   --grey-2: #8f8f8f; /* dim notes / code comments */
   --grey-3: #565656; /* faint furniture: line numbers, idle chips */
   --grey-4: #333333; /* ghost: progress-bar rest */
@@ -43,7 +49,7 @@
   --foreground: #ededed;
   --border: #ededed;
   --muted: #a3a3a3;
-  --ink-soft: #d2d2d2;
+  --ink-soft: #e6e6e6;
   --grey-3: #565656;
   --grey-4: #333333;
   --hairline-faint: rgba(255, 255, 255, 0.22);
@@ -118,7 +124,7 @@ body {
      instead of a flat gradient. Same palette; no blur, no grid, no rounding. */
   background-color: var(--background);
   font-family: var(--font-sans);
-  font-weight: 300;
+  font-weight: 400;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   line-height: 1.5;

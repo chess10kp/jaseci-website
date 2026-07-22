@@ -1,0 +1,342 @@
+/* "Use Jac for" — sticky category rail (side header) + stacked scroll
+   steps. The rail highlights from scroll position; clicking a rail item
+   scrolls to that step. Same blueprint system: hairlines, mono labels,
+   single orange accent, light/dark via tokens. */.usecases_section {
+  max-width: 1560px;
+  margin: 0 auto;
+  width: 100%;
+  padding: 120px 48px;
+}
+.usecases_head {
+  margin-bottom: 40px;
+}
+.usecases_headline {
+  font-family: var(--font-mono);
+  font-size: clamp(32px, 4.2vw, 52px);
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  margin: 0;
+}
+/* ── layout: side rail + scroll steps ───────────────────────────────────── */.usecases_layout {
+  display: grid;
+  grid-template-columns: minmax(240px, 300px) minmax(0, 1fr);
+  gap: 48px;
+}
+/* ── side header: the category rail ─────────────────────────────────────── */.usecases_rail {
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 96px;
+  align-self: start;
+  max-height: calc(100vh - 112px);
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.usecases_rail::-webkit-scrollbar {
+  display: none;
+}
+.usecases_railItem {
+  appearance: none;
+  background: transparent;
+  border: none;
+  border-left: 3px solid transparent;
+  padding: 22px 24px;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  cursor: pointer;
+  text-align: left;
+  opacity: 0.42;
+  transition:
+    opacity 0.4s ease,
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+.usecases_railItem:hover {
+  background: var(--hatch);
+  opacity: 0.65;
+}
+.usecases_railOn {
+  background: var(--accent);
+  opacity: 1;
+}
+.usecases_railNum {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--grey-3);
+}
+.usecases_railOn .usecases_railNum {
+  color: var(--accent);
+}
+.usecases_railLabel {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.usecases_railOn .usecases_railLabel {
+  color: var(--foreground);
+}
+/* ── scroll steps ───────────────────────────────────────────────────────── */.usecases_stepsColumn {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.usecases_steps {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--border);
+  background: var(--background);
+}
+.usecases_step {
+  padding: 40px;
+  display: grid;
+  grid-template-columns: minmax(0, 0.4fr) minmax(0, 0.6fr);
+  gap: 40px;
+  align-items: start;
+  scroll-margin-top: 96px;
+  border-bottom: 1px solid var(--border);
+  font-weight: 400;
+  opacity: 0.52;
+  transition: opacity 0.45s ease;
+}
+.usecases_stepActive {
+  opacity: 1;
+}
+.usecases_step:last-child {
+  border-bottom: none;
+}
+.usecases_panelCopy {
+  min-width: 0;
+}
+.usecases_panelTitle {
+  font-size: clamp(24px, 2.6vw, 32px);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  margin: 0 0 16px;
+}
+.usecases_panelBlurb {
+  font-family: var(--font-body);
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.65;
+  color: var(--ink-soft);
+  margin: 0;
+}
+.usecases_stepActive .usecases_panelBlurb {
+  color: var(--foreground);
+}
+/* ── stacked snippets (full-stack db + client) ───────────────────────────── */.usecases_snippetStack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.usecases_snippetLabel {
+  display: block;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+/* ── code window ────────────────────────────────────────────────────────── */.usecases_win {
+  border: 1px solid var(--border);
+  background: var(--background);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-width: 0;
+}
+.usecases_chrome {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 36px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--border);
+  background-image: repeating-linear-gradient(
+    45deg,
+    var(--hatch) 0,
+    var(--hatch) 1px,
+    transparent 1px,
+    transparent 9px
+  );
+}
+.usecases_lights {
+  display: flex;
+  gap: 6px;
+}
+.usecases_light {
+  display: block;
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--border);
+  background: transparent;
+}
+.usecases_light:first-child {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.usecases_winTitle {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.usecases_pre {
+  margin: 0;
+  padding: 18px 0;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.65;
+}
+.usecases_ln {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  padding: 0 18px 0 0;
+}
+.usecases_lnNum {
+  text-align: right;
+  padding-right: 14px;
+  color: var(--grey-3);
+  user-select: none;
+}
+.usecases_lnText {
+  white-space: pre;
+}
+/* token palette — matches OspBox / HeroCode */.usecases_kw {
+  color: var(--accent);
+  font-weight: 600;
+}
+.usecases_str {
+  color: var(--ink-soft);
+}
+.usecases_com {
+  color: var(--grey-2);
+  font-style: italic;
+}
+/* ── make anything — build-target boxes (below scroll steps, not in spy) ── */.usecases_makeAnything {
+  border: 1px solid var(--border);
+  border-top: none;
+  padding: 40px;
+  background: var(--background);
+}
+.usecases_makeAnythingHead {
+  font-family: var(--font-mono);
+  font-size: clamp(22px, 2.4vw, 28px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin: 0 0 28px;
+}
+.usecases_makeGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.usecases_makeBox {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 108px;
+  padding: 18px 16px;
+  border: 1px solid var(--border);
+  background-image: repeating-linear-gradient(
+    45deg,
+    var(--hatch) 0,
+    var(--hatch) 1px,
+    transparent 1px,
+    transparent 9px
+  );
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.usecases_makeBox:hover {
+  border-color: var(--foreground);
+  background: var(--background);
+}
+.usecases_makeKind {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.usecases_makeCmd {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--ink-soft);
+  word-break: break-word;
+}
+/* ── responsive ───────────────────────────────────────────────────────────
+   Below 860px the sticky rail folds into a horizontal top bar (so the two
+   step columns keep their width) but the description + code stay side by
+   side. They only stack on true phones (<= 640px). */@media (max-width: 860px) {.usecases_section {
+    padding: 80px 24px;
+  }
+.usecases_layout {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+.usecases_rail {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    flex-direction: row;
+    overflow-x: auto;
+    overflow-y: hidden;
+    max-height: none;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 24px;
+    -webkit-overflow-scrolling: touch;
+  }
+.usecases_railItem {
+    flex: 1 0 auto;
+    flex-direction: column;
+    gap: 6px;
+    border-left: none;
+    border-top: 3px solid transparent;
+    padding: 16px 18px;
+    scroll-snap-align: center;
+  }
+.usecases_railOn {
+    border-left-color: transparent;
+    border-top-color: var(--accent);
+  }
+/* rail is now a top bar, so clear it when a step scrolls into view */.usecases_step {
+    scroll-margin-top: 72px;
+  }
+.usecases_makeGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* true phones: stack the description above the code */@media (max-width: 640px) {.usecases_step {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    padding: 32px 24px;
+  }
+.usecases_makeAnything {
+    padding: 32px 24px;
+  }
+.usecases_makeGrid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {.usecases_railItem, 
+  .usecases_step {
+    transition: none;
+    opacity: 1;
+  }
+}

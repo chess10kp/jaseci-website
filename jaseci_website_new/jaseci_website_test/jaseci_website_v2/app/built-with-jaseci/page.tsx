@@ -44,9 +44,8 @@ export default function BuiltWithJaseciPage() {
       {/* ────────── HERO ────────── */}
       <SectionReveal>
         <section className={`${styles.section} ${bw.hero}`}>
-          <p className={styles.eyebrow}>✦ Showcase</p>
           <h1 className={bw.heroH1}>
-            Built with <span className={styles.accent}>Jaseci</span>
+            Built with <span className={styles.accent}>Jac</span>
           </h1>
           <p className={bw.lead}>
             From idea to production, all in Jac. Meet the companies and projects
@@ -58,10 +57,9 @@ export default function BuiltWithJaseciPage() {
       {/* ────────── COMPANIES ────────── */}
       <SectionReveal>
         <section className={`${styles.section} ${bw.companiesSection}`}>
-          <p className={styles.eyebrow}>Companies & organizations</p>
-          <h2 className={styles.h2}>Building solutions with Jaseci</h2>
+          <h2 className={styles.h2}>Building solutions with Jac</h2>
           <p className={styles.body}>
-            Industry teams using Jaseci to ship AI-native experiences in
+            Industry teams using Jac to ship AI-native experiences in
             production.
           </p>
 
@@ -106,7 +104,6 @@ export default function BuiltWithJaseciPage() {
       {/* ────────── FEATURED PROJECTS (client — video modal) ────────── */}
       <SectionReveal>
         <section className={`${styles.section} ${bw.projectsSection}`}>
-          <p className={styles.eyebrow}>Featured projects</p>
           <h2 className={styles.h2}>What developers are building</h2>
           <p className={styles.body}>
             A curated set of products, platforms, and research projects built

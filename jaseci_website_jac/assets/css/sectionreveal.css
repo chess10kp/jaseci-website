@@ -1,0 +1,18 @@
+/* Gentle enter transition as sections scroll into view. One-shot: stays
+   visible after the first intersection (no fade-out on scroll away). */.sectionreveal_reveal {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+  transition:
+    opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.sectionreveal_visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+@media (prefers-reduced-motion: reduce) {.sectionreveal_reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

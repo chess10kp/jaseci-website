@@ -23,13 +23,16 @@ import styles from "../page.module.css";
 
 const NAV_LINKS = [
   { label: "Install", href: "/getting-started", internal: true },
-  { label: "Projects", href: "/built-with-jaseci", internal: true },
-  { label: "Blog", href: "https://blogs.jaseci.org/blog", internal: false },
+  { label: "Built with Jac", href: "/built-with-jaseci", internal: true },
+  { label: "Community", href: "/community", internal: true },
+  { label: "Blog", href: "/blog", internal: true },
+  { label: "About", href: "/about-us", internal: true },
   {
     label: "Docs",
     href: "https://docs.jaseci.org/quick-guide/",
     internal: false,
   },
+  { label: "Privacy", href: "/privacy-policy", internal: true },
 ] as const;
 
 export default function Navbar() {

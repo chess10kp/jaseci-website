@@ -1,0 +1,100 @@
+.credibilitystrip_strip {
+  width: 100%;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background: var(--background);
+}
+.credibilitystrip_inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 48px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 28px 64px;
+  flex-wrap: wrap;
+}
+.credibilitystrip_backed {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: none;
+}
+.credibilitystrip_logo {
+  display: block;
+  height: 22px;
+  width: 88px;
+  flex: none;
+  opacity: 0.72;
+  transition: opacity 0.15s ease;
+}
+.credibilitystrip_logo:hover {
+  opacity: 1;
+}
+.credibilitystrip_logoImg {
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center left;
+  filter: grayscale(1);
+}
+.credibilitystrip_logoImg:hover {
+  filter: none;
+}
+.credibilitystrip_logoMask {
+  background-color: var(--foreground);
+  -webkit-mask: var(--logo) center left / contain no-repeat;
+  mask: var(--logo) center left / contain no-repeat;
+}
+.credibilitystrip_logoMask:hover {
+  background-color: var(--brand, var(--foreground));
+}
+.credibilitystrip_stat {
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--muted);
+  margin: 0;
+}
+.credibilitystrip_stat strong {
+  color: var(--foreground);
+  font-weight: 600;
+}
+.credibilitystrip_built {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.credibilitystrip_builtLabel {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.credibilitystrip_builtList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: var(--foreground);
+}
+.credibilitystrip_builtList a {
+  color: var(--foreground);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+.credibilitystrip_builtList a:hover {
+  color: var(--accent, var(--primary-orange));
+}
+@media (max-width: 900px) {.credibilitystrip_inner {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding: 24px;
+  }
+}

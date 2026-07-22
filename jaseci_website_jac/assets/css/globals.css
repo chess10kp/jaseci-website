@@ -1,0 +1,259 @@
+@import url("https://fonts.googleapis.com/css2?family=Work+Sans:ital,wght@0,100..900;1,100..900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&display=swap");
+:root {
+  --background: #161616;
+  --background-alt: #161616; /* the dark backend — secondary band colour */
+  --foreground: #ededed;
+  --border: #ededed;
+  --muted: #a3a3a3;
+  --accent: #ee5a24;
+  --accent-hover: #c8430f;
+
+  /* derived shades — every hardcoded ink in the modules maps onto one of
+     these, so the whole page flips to dark by swapping this block */
+  --on-accent: #ffffff; /* text sitting on an orange fill — both themes */
+  --ink-soft: #e6e6e6; /* strong body copy, one step off full ink */
+  /* shared prose rhythm — body copy modules can reference these */
+  --prose-size: 18px;
+  --prose-line: 1.65;
+  --prose-weight: 400;
+  --prose-color: var(--foreground);
+  --prose-measure: 65ch;
+  --grey-2: #8f8f8f; /* dim notes / code comments */
+  --grey-3: #565656; /* faint furniture: line numbers, idle chips */
+  --grey-4: #333333; /* ghost: progress-bar rest */
+  --hairline-faint: rgba(255, 255, 255, 0.22); /* sub-weight rules (code gutters) */
+  --hatch: rgba(255, 255, 255, 0.08); /* the blueprint diagonal-hatch texture */
+  --tint: rgba(255, 255, 255, 0.08); /* hover wash on flat surfaces */
+
+  --font-sans:
+    "Work Sans", var(--font-geist), -apple-system,
+    BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  /* Paragraph / body face: Mr Eaves XL Sans via Adobe Fonts (Typekit). It loads
+     only through your Adobe web-project kit (wired in app/layout.tsx) — there's
+     no public CDN. Falls back to the same stack as --font-sans, so body copy is
+     unchanged until the kit is live. Confirm the exact family name in your kit
+     matches "mr-eaves-xl-sans". */
+  --font-body:
+    "Work Sans", var(--font-geist),
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial,
+    sans-serif;
+  --font-jetbrains-mono: "JetBrains Mono";
+  --font-mono:
+    var(--font-jetbrains-mono), "Fira Code", Menlo, Monaco, Consolas, monospace;
+}
+
+/* ── dark band — the secondary section colour ───────────────────────────
+   The site uses a dark base with a secondary ultra-dark band:
+   Drop className="sectionDark" on a wrapper around any section to flip it
+   to the deeper dark backend (#0f0f0f vs the base #222222). */
+.sectionDark {
+  --background: var(--background-alt);
+  --foreground: #ededed;
+  --border: #ededed;
+  --muted: #a3a3a3;
+  --ink-soft: #e6e6e6;
+  --grey-3: #565656;
+  --grey-4: #333333;
+  --hairline-faint: rgba(255, 255, 255, 0.22);
+  --hatch: rgba(255, 255, 255, 0.08);
+  --tint: rgba(255, 255, 255, 0.08);
+
+  color: #ededed;
+  /* The ultra-dark band is now a translucent VEIL rather than a solid fill: the
+     page-wide fixed aurora (body::before) glows behind it, and this near-opaque
+     dark wash dims it into a "deeper room" lit by the same orange source — so
+     the two bands read as one lit space at two intensities, not two flat greys.
+     A local orange rake at the top edge keeps the accent present. No grid. */
+  background-color: transparent;
+  background-image:
+    /* a hard diagonal light beam raking across the band */
+    linear-gradient(
+      118deg,
+      transparent 8%,
+      rgba(238, 90, 36, 0.16) 26%,
+      transparent 42%
+    ),
+    /* bold corner spotlight */
+    radial-gradient(
+      95% 80% at 8% -12%,
+      rgba(238, 90, 36, 0.42) 0%,
+      rgba(238, 90, 36, 0.1) 34%,
+      transparent 62%
+    ),
+    /* the dimming veil */
+    linear-gradient(
+      rgba(20, 20, 20, 0.82) 0%,
+      rgba(14, 14, 14, 0.9) 100%
+    );
+}
+
+/* ── hero band — flat dark, no glow ─────────────────────────────────────
+   The hero is the one section that should read as a calm flat surface: opaque
+   charcoal that blocks the page aurora and carries no orange accent. Same
+   canvas colour as the base, so it meets the nav and the next section without
+   a seam. The aurora keeps glowing everywhere else. */
+.heroBand {
+  background-color: var(--background);
+}
+
+html {
+  height: 100%;
+  color-scheme: dark;
+}
+
+/* smooth in-page anchor jumps (CTA → bento grid, nav links), motion-safe */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+html,
+body {
+  max-width: 100vw;
+  /* `clip` (not `hidden`) prevents horizontal scroll WITHOUT turning html/body
+     into a scroll container — which would break `position: sticky` pinning. */
+  overflow-x: clip;
+}
+
+body {
+  min-height: 100%;
+  color: var(--foreground);
+  /* Solid charcoal canvas. All the life comes from two fixed, full-viewport
+     pseudo-layers below: ::before is a slow-drifting warm aurora (the site's
+     single light source — content scrolls THROUGH it, it never scrolls away),
+     ::after is fine film grain that gives the surface a tactile, premium tooth
+     instead of a flat gradient. Same palette; no blur, no grid, no rounding. */
+  background-color: var(--background);
+  font-family: var(--font-sans);
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  line-height: 1.5;
+}
+
+/* ── ambient light — the single fixed aurora the whole page is lit by ──────
+   Three warm orange pools, over-scanned past the viewport so the slow drift
+   never exposes an edge. Fixed, so it behaves like a light in the room while
+   the page scrolls past it. z-index 0 with the body background pushed behind
+   via isolation keeps it under all content but over the base charcoal. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: -25vh -20vw;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      42vw 42vw at 14% 12%,
+      rgba(238, 90, 36, 0.5) 0%,
+      rgba(238, 90, 36, 0.12) 34%,
+      transparent 60%
+    ),
+    radial-gradient(
+      38vw 38vw at 88% 4%,
+      rgba(238, 90, 36, 0.34) 0%,
+      transparent 60%
+    ),
+    radial-gradient(
+      58vw 50vw at 66% 98%,
+      rgba(238, 90, 36, 0.28) 0%,
+      transparent 60%
+    );
+  will-change: transform;
+  animation: auroraDrift 24s ease-in-out infinite alternate;
+}
+
+/* ── film grain — tactile tooth over everything, replaces any grid ───────── */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.055;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+}
+
+@keyframes auroraDrift {
+  0% {
+    transform: translate3d(-1.5%, -1%, 0) scale(1.02) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(2%, 1.5%, 0) scale(1.09) rotate(1.2deg);
+  }
+  100% {
+    transform: translate3d(-1%, 2.5%, 0) scale(1.05) rotate(-1deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before {
+    animation: none;
+  }
+}
+
+* {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE / legacy Edge */
+}
+
+*::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Chromium Edge */
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+::selection {
+  background: var(--accent);
+  color: #fff;
+}
+
+/* ─────────────────────────────────────────────
+   FallingText — physics-driven jar contents
+   Classes are global so they survive innerHTML.
+   ───────────────────────────────────────────── */
+
+.ft-container {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  cursor: default;
+  overflow: hidden;
+}
+
+.ft-target {
+  display: inline-block;
+  padding: 12px;
+  font-family: var(--font-mono);
+}
+
+.ft-word {
+  display: inline-block;
+  margin: 0 4px;
+  user-select: none;
+  color: var(--foreground);
+  white-space: nowrap;
+}
+
+.ft-highlighted {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.ft-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+}

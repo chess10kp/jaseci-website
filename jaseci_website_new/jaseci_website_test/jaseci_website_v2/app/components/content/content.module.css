@@ -1,0 +1,588 @@
+/* Shared content-page styling — mirrors about-us / privacy-policy hero bands */
+
+.hero {
+  padding-top: 96px;
+  padding-bottom: 48px;
+}
+
+.heroH1 {
+  font-family: var(--font-sans);
+  font-size: clamp(38px, 5.4vw, 68px);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  max-width: 980px;
+}
+
+.lead {
+  font-family: var(--font-body);
+  font-size: clamp(18px, 2.2vw, 22px);
+  font-weight: 600;
+  line-height: 1.45;
+  max-width: 760px;
+  margin-top: 24px;
+  color: var(--foreground);
+}
+
+.bodySection {
+  padding-top: 0;
+  padding-bottom: 72px;
+}
+
+/* Section body copy — matches page.module .body rhythm, heavier weight */
+.bodyCopy {
+  font-family: var(--font-body);
+  font-size: 20px;
+  font-weight: 500;
+  max-width: 720px;
+  line-height: 1.65;
+  color: var(--foreground);
+}
+
+.prose {
+  font-family: var(--font-body);
+  font-weight: 500;
+  max-width: 820px;
+}
+
+.prose :global(h1),
+.prose :global(h2),
+.prose :global(h3),
+.prose :global(h4) {
+  font-family: var(--font-sans);
+  color: var(--foreground);
+  letter-spacing: -0.02em;
+  margin-top: 40px;
+}
+
+.prose :global(h2) {
+  font-size: clamp(24px, 3vw, 32px);
+  font-weight: 600;
+}
+
+.prose :global(h3) {
+  font-size: clamp(20px, 2.4vw, 26px);
+  font-weight: 600;
+}
+
+.prose :global(p),
+.prose :global(li) {
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.65;
+  color: var(--foreground);
+}
+
+.prose :global(strong) {
+  font-weight: 700;
+  color: var(--foreground);
+}
+
+.prose :global(p) {
+  margin-top: 16px;
+}
+
+.prose :global(ul),
+.prose :global(ol) {
+  margin-top: 16px;
+  padding-left: 1.25em;
+}
+
+.prose :global(li) {
+  margin-top: 8px;
+}
+
+.prose :global(a) {
+  color: var(--foreground);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  text-decoration-color: var(--accent);
+}
+
+.prose :global(a:hover) {
+  color: var(--accent);
+}
+
+.prose :global(blockquote) {
+  margin-top: 24px;
+  padding-left: 20px;
+  border-left: 3px solid var(--accent);
+  font-weight: 500;
+  color: var(--foreground);
+}
+
+.prose :global(pre) {
+  margin-top: 20px;
+  padding: 16px;
+  border-radius: 8px;
+  background: var(--surface-raised);
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 14px;
+}
+
+.prose :global(code) {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+}
+
+.prose :global(table) {
+  width: 100%;
+  margin-top: 24px;
+  border-collapse: collapse;
+}
+
+.prose :global(th),
+.prose :global(td) {
+  border: 1px solid var(--border);
+  padding: 10px 12px;
+  text-align: left;
+}
+
+/* ── blog cards ───────────────────────────────────────────────────────
+   Layout mirrors the current jaseci.org blog list: a featured first post
+   spanning the full row (large hero image), with every other post flowing
+   into a responsive 2-column grid beneath it. Post meta sits as a single
+   inline row — author avatar + name, date, then ▣-marked categories —
+   followed by the title and an excerpt. Styled with v2's dark/orange tokens. */
+
+.postList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 56px 40px;
+}
+
+.postCard {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+/* the lead post spans both columns and gets a roomier hero image + a touch
+   more space between the image and the meta/title/excerpt column */
+.postCardFeatured {
+  grid-column: 1 / -1;
+  gap: 24px;
+}
+
+.postBody {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.postImageWrap {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-raised, var(--background));
+}
+
+/* featured: taller hero band that grows with the viewport, like jaseci.org's
+   h-52 → xl:h-[475px] ramp. */
+.postImageWrapFeatured {
+  aspect-ratio: 16 / 9;
+  width: 100%;
+}
+
+/* non-featured: a shorter, punchier card image (~16:10) */
+.postImageWrapCompact {
+  aspect-ratio: 16 / 10;
+  width: 100%;
+}
+
+.postImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.postImageWrap:hover .postImage {
+  transform: scale(1.03);
+}
+
+/* meta row — inline, wraps on narrow widths */
+.postMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+
+.postMeta a {
+  color: var(--foreground);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.postMeta a:hover {
+  color: var(--accent);
+}
+
+.postMetaAuthors {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.postAuthor {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.postAuthorAvatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  display: inline-block;
+}
+
+.postMetaDate {
+  color: var(--muted);
+}
+
+.postMetaCats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+
+.postMetaCats a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* the ▣ registration mark before each category label, tinted accent so the
+   categories read as tags at a glance */
+.postCategoryMark {
+  color: var(--accent);
+  font-size: 0.95em;
+  line-height: 1;
+}
+
+.postTitle {
+  font-family: var(--font-sans);
+  font-size: clamp(22px, 2.6vw, 30px);
+  font-weight: 600;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+.postTitleFeatured {
+  font-size: clamp(28px, 3.6vw, 40px);
+  line-height: 1.1;
+}
+
+.postTitle a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.postTitle a:hover {
+  color: var(--accent);
+}
+
+.postExcerpt {
+  font-family: var(--font-body);
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.6;
+  color: var(--foreground);
+  margin: 0;
+  max-width: 72ch;
+}
+
+@media (max-width: 640px) {
+  .postList {
+    grid-template-columns: 1fr;
+    gap: 48px;
+  }
+
+  .postExcerpt {
+    font-size: 18px;
+  }
+}
+
+/* ── taxonomy chips ─────────────────────────────────────────────────── */
+
+.chipList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--foreground);
+  text-decoration: none;
+  transition: border-color 0.2s, color 0.2s, background 0.2s;
+}
+
+.chip:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+
+/* ── pagination ─────────────────────────────────────────────────────── */
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin-top: 48px;
+}
+
+.pageLink,
+.pageCurrent,
+.pageDisabled {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  text-decoration: none;
+  color: var(--foreground);
+}
+
+.pageLink:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.pageCurrent {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+}
+
+.pageDisabled {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+/* ── community cards ────────────────────────────────────────────────── */
+
+.cardGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+}
+
+.channelCard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 28px 24px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-raised);
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+.channelCard:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.channelIcon {
+  color: var(--accent);
+}
+
+.channelTitle {
+  font-family: var(--font-sans);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.channelDesc {
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.55;
+  color: var(--foreground);
+  flex: 1;
+}
+
+.channelCta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.2s, color 0.2s;
+}
+
+.channelCta:hover {
+  background: var(--accent);
+  color: var(--background);
+}
+
+/* ── authors ────────────────────────────────────────────────────────── */
+
+.authorGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 32px;
+}
+
+.authorCard {
+  text-align: center;
+  padding: 24px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-raised);
+}
+
+.authorImage {
+  width: 120px;
+  height: 120px;
+  object-fit: cover;
+  border-radius: 50%;
+  margin: 0 auto 16px;
+  display: block;
+}
+
+.authorName {
+  font-family: var(--font-sans);
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.authorName a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.authorName a:hover {
+  color: var(--accent);
+}
+
+.authorBio {
+  margin-top: 10px;
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.55;
+  color: var(--foreground);
+}
+
+/* ── contact form ───────────────────────────────────────────────────── */
+
+.form {
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.field {
+  margin-bottom: 20px;
+}
+
+.label {
+  display: block;
+  margin-bottom: 8px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.input,
+.textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-raised);
+  color: var(--foreground);
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.textarea {
+  min-height: 160px;
+  resize: vertical;
+}
+
+.submitBtn {
+  display: inline-flex;
+  align-items: center;
+  padding: 12px 22px;
+  border-radius: 8px;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--background);
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.submitBtn:hover {
+  filter: brightness(1.05);
+}
+
+.emptyState {
+  text-align: center;
+  padding: 48px 24px;
+  border-radius: 12px;
+  border: 1px dashed var(--border);
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: 18px;
+  font-weight: 500;
+}
+
+@media (max-width: 640px) {
+  .hero {
+    padding-top: 64px;
+  }
+}

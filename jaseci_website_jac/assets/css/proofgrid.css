@@ -1,0 +1,459 @@
+/* ───────────────────────────────────────────────
+   PROOF — card grid (per layout sketch).
+   A narrow stack of backer logos beside a wide
+   enterprise case-study marquee on top; two
+   research-paper cards below. Separate bordered
+   cards on white, hairline borders, orange accent.
+   No frame, no glow, no gradients — just type,
+   hairlines, and the accent.
+   ─────────────────────────────────────────────── */.proofgrid_frame {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--background);
+  padding: 120px 48px;
+}
+.proofgrid_inner {
+  width: 100%;
+  max-width: 1200px;
+}
+/* ── Header ────────────────────────────────────────────────────────────── */.proofgrid_head {
+  margin-bottom: 40px;
+}
+.proofgrid_eyebrow {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 16px;
+}
+/* matches the site's section heading (.h2 in page.module.css): same size,
+   weight, line-height and tracking so the Proof heading reads as a peer of
+   "Developers needed more.", "Why did you start coding anyway?", etc. */.proofgrid_headline {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: clamp(26px, 3.4vw, 44px);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: var(--foreground);
+  max-width: 720px;
+}
+/* ── Layout zones ──────────────────────────────────────────────────────── */.proofgrid_layout {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.proofgrid_topRow {
+  display: grid;
+  grid-template-columns: minmax(168px, 224px) 1fr;
+  gap: 16px;
+  align-items: stretch;
+}
+/* small zone caption (02 / 03) */.proofgrid_colCap {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.proofgrid_colCapNum {
+  color: var(--accent);
+  font-weight: 700;
+  margin-right: 6px;
+}
+/* ── 02 — Company: backer logo stack ───────────────────────────────────── */.proofgrid_logoCol {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.proofgrid_logoStack {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.proofgrid_logoCard {
+  flex: 1;
+  min-height: 88px;
+  border: 1px solid var(--hairline-faint);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 20px;
+  transition: border-color 0.2s ease;
+}
+.proofgrid_logoCard:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.proofgrid_logoMark {
+  width: 100%;
+  max-width: 144px;
+  height: 56px;
+}
+/* umich + nsf: grayscale at rest; knocked out to white on the orange hover fill */.proofgrid_logoMarkImg {
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+  filter: grayscale(1);
+  transition: filter 0.25s ease;
+}
+.proofgrid_logoCard:hover .proofgrid_logoMarkImg {
+  filter: brightness(0) invert(1);
+}
+/* dark theme — the grayscale marks are dark-on-transparent; invert them to
+   light so they read on the dark card (hover's white knockout still wins) */html[data-theme="dark"] .proofgrid_logoMarkImg {
+  filter: grayscale(1) invert(1);
+}
+/* nvidia is a single black wordmark, drawn as a mask: black at rest,
+   knocked out to white on the orange hover fill */.proofgrid_logoMarkMask {
+  background-color: var(--foreground);
+  -webkit-mask-image: var(--logo);
+  mask-image: var(--logo);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  transition: background-color 0.25s ease;
+}
+.proofgrid_logoCard:hover .proofgrid_logoMarkMask {
+  background-color: #fff;
+}
+/* ── 01 — Enterprise: Pocketnest marquee ───────────────────────────────── */.proofgrid_feature {
+  border: 1px solid var(--hairline-faint);
+  display: flex;
+  flex-direction: column;
+  padding: 36px 40px;
+  /* hold a stable height so the logo column beside it doesn't jump as you
+     move between case studies of slightly different length (tallest slide ≈492) */
+  min-height: 492px;
+  transition: border-color 0.2s ease;
+}
+.proofgrid_feature:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+/* fill orange → flip the copy to white so it stays legible */.proofgrid_feature:hover .proofgrid_featureEyebrow, 
+.proofgrid_feature:hover .proofgrid_featureNum, 
+.proofgrid_feature:hover .proofgrid_featureBrand, 
+.proofgrid_feature:hover .proofgrid_featureLede, 
+.proofgrid_feature:hover .proofgrid_statNum, 
+.proofgrid_feature:hover .proofgrid_statLabel, 
+.proofgrid_feature:hover .proofgrid_quote, 
+.proofgrid_feature:hover .proofgrid_quote cite, 
+.proofgrid_feature:hover .proofgrid_featureFoot {
+  color: #fff;
+}
+.proofgrid_feature:hover .proofgrid_quote {
+  border-left-color: rgba(255, 255, 255, 0.65);
+}
+.proofgrid_feature:hover .proofgrid_caseTab {
+  color: rgba(255, 255, 255, 0.7);
+}
+.proofgrid_feature:hover .proofgrid_caseTab:hover, 
+.proofgrid_feature:hover .proofgrid_caseTabActive {
+  color: #fff;
+}
+.proofgrid_feature:hover .proofgrid_caseTabActive {
+  border-bottom-color: #fff;
+}
+.proofgrid_feature:hover .proofgrid_caseArrow {
+  border-color: rgba(255, 255, 255, 0.6);
+  background: transparent;
+  color: #fff;
+}
+.proofgrid_feature:hover .proofgrid_caseArrow:hover {
+  background: #fff;
+  color: var(--accent);
+}
+/* ── Carousel controls ── */.proofgrid_featureTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.proofgrid_caseNav {
+  display: flex;
+  gap: 6px;
+  margin-top: auto;
+  align-self: flex-end;
+}
+.proofgrid_caseArrow {
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid var(--hairline-faint);
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-mono);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.proofgrid_caseArrow:hover {
+  background: var(--foreground);
+  color: var(--background);
+}
+.proofgrid_caseTabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-bottom: 26px;
+}
+.proofgrid_caseTab {
+  padding: 0 0 4px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: none;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+.proofgrid_caseTab:hover {
+  color: var(--foreground);
+}
+.proofgrid_caseTabActive {
+  color: var(--foreground);
+  border-bottom-color: var(--foreground);
+}
+.proofgrid_caseSlide {
+  display: flex;
+  flex-direction: column;
+  animation: caseFade_proofgrid 0.28s ease;
+}
+@keyframes caseFade_proofgrid {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.proofgrid_featureEyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 0;
+}
+.proofgrid_featureNum {
+  color: var(--accent);
+  font-weight: 700;
+  margin-right: 6px;
+}
+.proofgrid_featureBrand {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: clamp(28px, 3vw, 40px);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--foreground);
+  margin-bottom: 8px;
+}
+.proofgrid_featureLede {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.3;
+  color: var(--muted);
+  margin-bottom: 28px;
+}
+.proofgrid_stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 26px 36px;
+  margin-bottom: 26px;
+}
+.proofgrid_stat {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 150px;
+}
+.proofgrid_statNum {
+  font-family: var(--font-sans);
+  font-size: clamp(30px, 3vw, 40px);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--foreground);
+}
+.proofgrid_statLabel {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.proofgrid_quote {
+  font-family: var(--font-sans);
+  font-style: italic;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--foreground);
+  border-left: 2px solid var(--foreground);
+  padding-left: 16px;
+  max-width: 620px;
+}
+.proofgrid_quote cite {
+  display: block;
+  margin-top: 10px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-style: normal;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.proofgrid_featureFoot {
+  font-family: var(--font-mono);
+  font-size: clamp(22px, 2.6vw, 32px);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--foreground);
+  transition: color 0.15s ease;
+}
+.proofgrid_featureFoot:hover {
+  color: var(--accent-hover);
+}
+/* ── 03 — Research: paper cards ─────────────────────────────────────────── */.proofgrid_bottomRow {
+  display: grid;
+  grid-template-columns: auto 1fr 1fr;
+  gap: 16px;
+  align-items: stretch;
+}
+.proofgrid_paper {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 24px 26px;
+  border: 1px solid var(--hairline-faint);
+  transition: padding-left 0.15s ease, border-color 0.2s ease;
+}
+.proofgrid_paper:hover {
+  padding-left: 34px;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.proofgrid_paper:hover .proofgrid_paperTitle {
+  color: #fff;
+}
+.proofgrid_paper:hover .proofgrid_paperVenue {
+  color: rgba(255, 255, 255, 0.8);
+}
+.proofgrid_paperKey {
+  flex-shrink: 0;
+  min-width: 64px;
+  padding: 8px 10px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--background);
+  background: var(--foreground);
+  transition: background 0.15s ease;
+}
+/* invert the key badge to a white box on the orange fill */.proofgrid_paper:hover .proofgrid_paperKey {
+  background: #fff;
+  color: #000;
+}
+.proofgrid_paperMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1;
+  min-width: 0;
+}
+.proofgrid_paperTitle {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.3;
+  color: var(--foreground);
+}
+.proofgrid_paperVenue {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.proofgrid_paperArrow {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 16px;
+  line-height: 1;
+  color: var(--foreground);
+  transition: transform 0.15s ease, color 0.15s ease;
+}
+.proofgrid_paper:hover .proofgrid_paperArrow {
+  color: #fff;
+  transform: translate(3px, -3px);
+}
+/* case-study prose (lede + quote) uses the body face too — see --font-body */.proofgrid_featureLede, 
+.proofgrid_quote {
+  font-family: var(--font-body);
+}
+/* "all the research" CTA — third cell on the paper row, centered vertically */.proofgrid_researchLink {
+  align-self: center;
+  font-family: var(--font-mono);
+  font-size: clamp(22px, 2.6vw, 32px);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--foreground);
+  transition: color 0.15s ease;
+}
+.proofgrid_researchLink:hover {
+  color: var(--accent);
+  text-decoration: none;
+}
+/* ── Responsive — collapse to a single column ──────────────────────────── */@media (max-width: 900px) {.proofgrid_frame {
+    min-height: 0;
+    padding: 64px 20px;
+  }
+.proofgrid_head {
+    margin-bottom: 28px;
+  }
+.proofgrid_topRow {
+    grid-template-columns: 1fr;
+  }
+.proofgrid_logoStack {
+    flex-direction: row;
+  }
+.proofgrid_logoCard {
+    min-height: 76px;
+  }
+.proofgrid_feature {
+    padding: 30px 26px;
+  }
+.proofgrid_bottomRow {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 560px) {.proofgrid_logoStack {
+    flex-direction: column;
+  }
+.proofgrid_stats {
+    gap: 20px 28px;
+  }
+}
