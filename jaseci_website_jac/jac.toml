@@ -11,6 +11,8 @@ react-dom = "^18.2.0"
 react-router-dom = "^6.22.0"
 react-error-boundary = "^5.0.0"
 "matter-js" = "^0.20.0"
+"@tanstack/react-form" = "^1.33.2"
+"zod" = "^3.23.8"
 
 [dependencies.npm.dev]
 vite = "^6.4.1"
@@ -26,10 +28,8 @@ watchdog = ">=3.0.0"
 [serve]
 base_route_app = "app"
 
-[plugins.client.app_meta_data]
+[client.app_meta_data]
 title = "The Jac programming language"
-icon = "public/jaseci-logo.png"
+icon = "/jaseci-logo.png"
 author = "Jaseci Labs"
 theme_color = "#161616"
-
-[plugins.client]
